@@ -46,7 +46,7 @@ import { assertNotVault, handleOfRef, isVaultRef, keyVault } from "./key-vault.j
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import { x25519 } from "@noble/curves/ed25519.js";
 import { pqProvider } from "./crypto-provider.js";
-import { signHybrid, verifyHybrid } from "../business/core.js";
+import { signHybrid, verifyHybrid, verifyHybridWith } from "../business/core.js";
 
 export const SEALED_SENDER_PROTOCOL = "sentient-sealed-sender-v1" as const;
 export const SENDER_CERTIFICATE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -123,6 +123,28 @@ export function verifySenderCertificate(cert: unknown, roots: CertificateTrustRo
     expires: fields.expires, issuerKeyId: fields.issuerKeyId,
   };
   return verifyHybrid(CERT_CONTEXT, canonicalFields, signature, root).both;
+}
+
+/**
+ * verifySenderCertificate with the ML-DSA-65 check run by the registered post-quantum provider (native when one is active, with the
+ * app's verification cache) instead of synchronous JavaScript on every envelope. Identical checks and verdicts: version, fields,
+ * expiry, pinned issuer key, Ed25519 AND ML-DSA-65. The expiry is evaluated here on every call, never taken from a cache.
+ */
+export async function verifySenderCertificateAsync(cert: unknown, roots: CertificateTrustRoot[], now: Date = new Date()): Promise<boolean> {
+  if (!cert || typeof cert !== "object") return false;
+  const c = cert as SenderCertificate;
+  if (c.v !== SEALED_SENDER_PROTOCOL || typeof c.userId !== "string" || typeof c.deviceId !== "string" || !c.identity || !c.signature) return false;
+  const expires = Date.parse(c.expires);
+  if (!Number.isFinite(expires) || expires <= now.getTime()) return false;
+  const root = roots.find((r) => r.keyId === c.issuerKeyId);
+  if (!root) return false;
+  const { signature, ...fields } = c;
+  const canonicalFields: SenderCertificateFields = {
+    v: fields.v, userId: fields.userId, deviceId: fields.deviceId,
+    identity: { ik: fields.identity.ik, ed25519_public_key: fields.identity.ed25519_public_key, ml_dsa_public_key: fields.identity.ml_dsa_public_key },
+    expires: fields.expires, issuerKeyId: fields.issuerKeyId,
+  };
+  return (await verifyHybridWith(CERT_CONTEXT, canonicalFields, signature, root, (pk: Uint8Array, msg: Uint8Array, sig: Uint8Array) => pqProvider().mlDsa65Verify(pk, msg, sig))).both;
 }
 
 /** A certificate is reusable until shortly before it expires (refresh at 80% of its lifetime). */
@@ -275,6 +297,40 @@ export async function openSealedMessageAsync(params: { envelope: unknown; keys: 
   }
   if (inner?.v !== SEALED_SENDER_PROTOCOL || inner.to !== params.keys.deviceId) throw fail("binding");
   if (!verifySenderCertificate(inner.certificate, params.roots, params.now)) throw fail("certificate", "The sender certificate is invalid, expired or from an unknown issuer.");
+  return { certificate: inner.certificate, content: inner.content };
+}
+
+/**
+ * openSealedMessageAsync with the sender certificate checked by the registered post-quantum provider (verifySenderCertificateAsync).
+ * Used by the app's in-process secret operations. openSealedMessageAsync itself is deliberately unchanged: it runs inside the isolated
+ * secret host, whose bundle must stay byte-identical (every native copy of it is pinned by its digest).
+ */
+export async function openSealedMessageProvider(params: { envelope: unknown; keys: SealedOpenKeys; roots: CertificateTrustRoot[]; now?: Date }): Promise<{ certificate: SenderCertificate; content: unknown }> {
+  const env = params.envelope as SealedEnvelope;
+  if (!env || env.v !== SEALED_SENDER_PROTOCOL || typeof env.pq !== "string") throw fail("format");
+  if (env.to !== params.keys.deviceId) throw fail("not_for_this_device");
+  const pqSecret = params.keys.pqSecretById(env.pq);
+  if (!pqSecret) throw fail("unknown_prekey", "The PQ prekey this envelope was sealed to is no longer held.");
+  const ik = params.keys.ikPriv;
+  const plain = await hybridOpenAsync({
+    box: env,
+    x25519: async (eph) => {
+      if (isVaultRef(ik)) return keyVault().x25519(handleOfRef(ik), eph);
+      const p = pqProvider();
+      return p.x25519 ? p.x25519(fromB64(ik), eph) : x25519.getSharedSecret(fromB64(ik), eph);
+    },
+    decapsulate: async (ct) => (isVaultRef(pqSecret) ? keyVault().mlKemDecapsulate(handleOfRef(pqSecret), ct) : ml_kem768.decapsulate(ct, fromB64(pqSecret))),
+    kdfInfo: SEAL_INFO,
+    fail: (code) => fail(code),
+  });
+  let inner: any;
+  try {
+    inner = JSON.parse(utf8Decode(plain, { fatal: true }));
+  } catch {
+    throw fail("format");
+  }
+  if (inner?.v !== SEALED_SENDER_PROTOCOL || inner.to !== params.keys.deviceId) throw fail("binding");
+  if (!(await verifySenderCertificateAsync(inner.certificate, params.roots, params.now))) throw fail("certificate", "The sender certificate is invalid, expired or from an unknown issuer.");
   return { certificate: inner.certificate, content: inner.content };
 }
 

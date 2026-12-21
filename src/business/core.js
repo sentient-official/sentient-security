@@ -185,6 +185,19 @@ export function verifyHybrid(context, fields, signature, publicKeys) {
   return { ed25519: ed25519Verified, mlDsa: mlDsaVerified, both: ed25519Verified && mlDsaVerified };
 }
 
+/**
+ * verifyHybrid with the ML-DSA-65 check delegated to `mlDsaVerify(publicKey, message, signature)` (async), so a registered native
+ * provider (and its verification cache) can run it. Same message, same Ed25519 check, same result: only WHERE ML-DSA runs differs.
+ */
+export async function verifyHybridWith(context, fields, signature, publicKeys, mlDsaVerify) {
+  const input = signingInput(context, fields);
+  const ed25519Verified = verifiesOrFalse(() => ed25519.verify(fromB64(signature.ed25519), input, fromB64(publicKeys.ed25519_public_key)));
+  if (!ed25519Verified) return { ed25519: false, mlDsa: false, both: false };
+  let mlDsaVerified = false;
+  try { mlDsaVerified = (await mlDsaVerify(fromB64(publicKeys.ml_dsa_public_key), input, fromB64(signature.mlDsa))) === true; } catch { mlDsaVerified = false; }
+  return { ed25519: true, mlDsa: mlDsaVerified, both: mlDsaVerified };
+}
+
 // ---------------------------------------------------------------------------
 // Hybrid seal: X25519 (ephemeral-static) + ML-KEM-768 encapsulation,
 // concat -> HKDF-SHA-256 (salt = SHA-256 of the canonical header, which binds

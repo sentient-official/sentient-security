@@ -21,6 +21,7 @@ import { x25519 } from "@noble/curves/ed25519.js";
 import { bytesToHex, randomBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
+import { KAT } from "./provider-kat.js";
 
 /**
  * Opaque cache handles (PMA-09): native key objects are cached under HMAC(process-random salt, seed),
@@ -254,9 +255,83 @@ export async function checkProvider(candidate: AsyncPqProvider): Promise<string 
   }
 }
 
-/** Registers a provider after the conformance check. Returns the active provider's name. */
-export async function registerPqProvider(candidate: AsyncPqProvider): Promise<{ active: string; rejected?: string }> {
-  const problem = await checkProvider(candidate);
+const hexToBytes = (hex: string) => Uint8Array.from(hex.match(/../g) ?? [], (h) => parseInt(h, 16));
+const b64ToBytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && bytesToHex(a) === bytesToHex(b);
+
+/**
+ * Known-answer proof of a provider (Round 36): the SAME conditions as checkProvider, but against constants generated once from
+ * Noble (provider-kat.ts) instead of recomputing the Noble reference on the device at every start. Deterministic operations
+ * (FIPS 203 / 204 key generation from a seed, FIPS 203 decapsulation, X25519) must reproduce the reference bytes exactly; a standard
+ * ML-DSA-65 signature produced by the reference must verify and a tampered message or signature must not; randomized operations
+ * (signing, encapsulation, key generation) are proven by round trip through the operations already proven above. Null when the
+ * provider conforms, else the reason.
+ */
+export async function checkProviderKat(candidate: AsyncPqProvider): Promise<string | null> {
+  try {
+    const kemSeed = hexToBytes(KAT.mlKemSeedHex);
+    const dsaSeed = hexToBytes(KAT.mlDsaSeedHex);
+    const kem = await candidate.mlKem768Keygen(kemSeed);
+    if (bytesToHex(sha256(kem.publicKey)) !== KAT.mlKemPublicKeySha256) return "ml_kem_public_key_mismatch";
+    if (bytesToHex(sha256(await candidate.mlDsa65PublicKey(dsaSeed))) !== KAT.mlDsaPublicKeySha256) return "ml_dsa_public_key_mismatch";
+    const message = utf8ToBytes(KAT.messageUtf8);
+    const publicKey = b64ToBytes(KAT.mlDsaPublicKeyB64);
+    const reference = b64ToBytes(KAT.mlDsaSignatureB64);
+    if (!(await candidate.mlDsa65Verify(publicKey, message, reference))) return "ml_dsa_cannot_verify_noble";
+    if (await candidate.mlDsa65Verify(publicKey, utf8ToBytes("other"), reference)) return "ml_dsa_accepts_wrong_message";
+    const tampered = reference.slice(); tampered[0] ^= 1;
+    if (await candidate.mlDsa65Verify(publicKey, message, tampered)) return "ml_dsa_accepts_tampered_signature";
+    const sig = await candidate.mlDsa65Sign(dsaSeed, message);
+    if (!(await candidate.mlDsa65Verify(publicKey, message, sig))) return "ml_dsa_signature_not_verifiable";
+    if (candidate.mlKem768DecapsulateSeed) {
+      const shared = await candidate.mlKem768DecapsulateSeed(kemSeed, b64ToBytes(KAT.mlKemCipherTextB64));
+      if (bytesToHex(shared) !== KAT.mlKemSharedSecretHex) return "ml_kem_decapsulation_mismatch";
+      if (candidate.mlKem768Encapsulate) {
+        const enc = await candidate.mlKem768Encapsulate(b64ToBytes(KAT.mlKemPublicKeyB64));
+        if (!same(await candidate.mlKem768DecapsulateSeed(kemSeed, enc.cipherText), enc.sharedSecret)) return "ml_kem_encapsulation_mismatch";
+      }
+      if (candidate.mlKem768Generate) {
+        const g = await candidate.mlKem768Generate();
+        if (g.seed.length !== 64) return "ml_kem_generate_mismatch";
+        const again = await candidate.mlKem768Keygen(g.seed);
+        if (!same(again.publicKey, g.publicKey)) return "ml_kem_generate_mismatch";
+        const enc = await candidate.mlKem768Encapsulate?.(g.publicKey);
+        if (enc && !same(await candidate.mlKem768DecapsulateSeed(g.seed, enc.cipherText), enc.sharedSecret)) return "ml_kem_generate_mismatch";
+      }
+    } else if (candidate.mlKem768Encapsulate) {
+      return "ml_kem_encapsulation_without_decapsulation";
+    }
+    if (candidate.x25519Generate || candidate.x25519) {
+      if (!candidate.x25519Generate || !candidate.x25519) return "x25519_incomplete";
+      const x = KAT.x25519;
+      if (bytesToHex(await candidate.x25519(hexToBytes(x.alicePrivateHex), hexToBytes(x.bobPublicHex))) !== x.sharedHex) return "x25519_shared_secret_mismatch";
+      if (bytesToHex(await candidate.x25519(hexToBytes(x.bobPrivateHex), hexToBytes(x.alicePublicHex))) !== x.sharedHex) return "x25519_shared_secret_mismatch";
+      const a = await candidate.x25519Generate();
+      // The generated public key must be the one its private scalar derives: both sides of an agreement with a KAT peer must agree.
+      const viaPublic = await candidate.x25519(hexToBytes(x.bobPrivateHex), a.publicKey);
+      const viaPrivate = await candidate.x25519(a.privateKey, hexToBytes(x.bobPublicHex));
+      if (!same(viaPublic, viaPrivate)) return "x25519_public_key_mismatch";
+      let lowOrderRejected = false;
+      try {
+        await candidate.x25519(a.privateKey, new Uint8Array(32));
+      } catch {
+        lowOrderRejected = true;
+      }
+      if (!lowOrderRejected) return "x25519_accepts_low_order";
+    }
+    return null;
+  } catch (error) {
+    return `provider_error:${(error as Error)?.message || error}`;
+  }
+}
+
+/**
+ * Registers a provider after the conformance check. Returns the active provider's name.
+ * `proof: "reference"` (default, unchanged) recomputes Noble as the reference; `proof: "kat"` compares against embedded
+ * known-answer vectors (checkProviderKat) and costs milliseconds instead of seconds on a phone.
+ */
+export async function registerPqProvider(candidate: AsyncPqProvider, options: { proof?: "reference" | "kat" } = {}): Promise<{ active: string; rejected?: string }> {
+  const problem = options.proof === "kat" ? await checkProviderKat(candidate) : await checkProvider(candidate);
   if (problem) {
     lastRejection = problem;
     return { active: active.name, rejected: problem };
