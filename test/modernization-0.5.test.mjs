@@ -205,7 +205,8 @@ test("async provider: prekeys made through the provider verify exactly like sync
   P.resetPqProvider();
 });
 
-test("WebCrypto provider (OpenSSL in Node 24, quick-crypto on phones) is byte-compatible with Noble and drives real prekeys", async () => {
+const nativeMlDsa = await globalThis.crypto.subtle.importKey("raw-seed", new Uint8Array(32), { name: "ML-DSA-65" }, false, ["sign"]).then(() => true, () => false);
+test("WebCrypto provider (OpenSSL in Node 24, quick-crypto on phones) is byte-compatible with Noble and drives real prekeys", { skip: nativeMlDsa ? false : "this Node has no WebCrypto ML-DSA/ML-KEM (needs Node 24)" }, async () => {
   const P = await import("../dist/experimental/crypto-provider.js");
   const r = await P.registerPqProvider(P.webCryptoPqProvider(globalThis.crypto.subtle, "node-openssl"));
   assert.equal(r.rejected, undefined, `provider refused: ${r.rejected}`);

@@ -35,7 +35,9 @@ test("Noble passes the known-answer proof", async () => {
   assert.equal(await P.checkProviderKat(P.noblePqProvider), null);
 });
 
-test("the platform's native WebCrypto (OpenSSL in Node 24, the same library family as quick-crypto) passes the known-answer proof and registers", async () => {
+const nativeMlDsa = await globalThis.crypto.subtle.importKey("raw-seed", new Uint8Array(32), { name: "ML-DSA-65" }, false, ["sign"]).then(() => true, () => false);
+
+test("the platform's native WebCrypto (OpenSSL in Node 24, the same library family as quick-crypto) passes the known-answer proof and registers", { skip: nativeMlDsa ? false : "this Node has no WebCrypto ML-DSA/ML-KEM (needs Node 24)" }, async () => {
   const provider = P.webCryptoPqProvider(globalThis.crypto.subtle, "node-openssl");
   assert.equal(await P.checkProviderKat(provider), null);
   const r = await P.registerPqProvider(provider, { proof: "kat" });
