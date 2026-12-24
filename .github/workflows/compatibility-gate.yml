@@ -27,6 +27,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: sentient-security
+          # The gate compares the sources with the commit the manifest records, so it needs the history.
+          fetch-depth: 0
       - name: Check out the application
         uses: actions/checkout@v4
         continue-on-error: true
@@ -46,6 +48,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # The gate reads the built package (dist/ is not committed), so build it from these sources first.
+      - name: Build the package
+        working-directory: sentient-security
+        run: |
+          npm ci --ignore-scripts
+          npm run build
 
       # The manifest records the consumer commits and the declared dependency versions. A mismatch here means the
       # release is not coordinated: either the manifest is stale or a consumer moved without adopting the package.
