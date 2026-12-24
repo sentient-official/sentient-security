@@ -1,40 +1,40 @@
 {
   "schema": "sentient-compatibility-v1",
   "release": "0.15.0",
-  "generatedAt": "2026-12-24T07:02:54.473Z",
+  "generatedAt": "2026-12-24T07:38:59.995Z",
   "security": {
     "repo": "D:/Sentient/sentient-security",
     "branch": "main",
-    "commit": "e3fabb1537edf9d4cd7f5efefae507d3bafcb442",
+    "commit": "11471a0cf5b69fb158c5d19880eec95c35bccb13",
     "candidate": {
       "path": "D:/Sentient/sentient-app/vendor/sentient012-security-0.15.0.tgz",
-      "sha256": "421270e1ad6a651ebd631b21280c2f67fc7f35d88a7cee7be6ef52522f9900b3",
-      "sha512": "4e6a3858eba65f0fb9e57ba680f6552f41d22246e74e788d61fd3e24dabf633e7f60dc8bb73d88ca0af4c655a26f756c311f75ec7ad99b71e98c8be1af00e882",
-      "size": 923351
+      "sha256": "52b401b9218091527508de786e2c18613edc1ad93404d33f344189208df82eb6",
+      "sha512": "f46b1cdd028cfb6a83f06bd9c47855c1b7b87877d5d6fc8e936d0633aacd811445e03825a7427b97bed32e5b73476ab3b84a406c72fa28ecdd81a4d6e4dfa8b9",
+      "size": 922678
     }
   },
   "consumers": {
     "app": {
       "repo": "D:/Sentient/sentient-app",
       "branch": "master",
-      "commit": "2e03ebdb8e65cb19fa8edca7674e8352b9869779",
+      "commit": "238c296117d167a96d7b850db19446db82e8cdda",
       "declared": "file:vendor/sentient012-security-0.15.0.tgz",
       "directoryTrustMode": "pinned-log"
     },
     "website": {
       "repo": "D:/Sentient/sentient-website",
       "branch": "main",
-      "commit": "652851bc6c9d79995e4b50e0b3ee311b383478f8",
-      "declared": "0.14.2"
+      "commit": "111a8eebd237d43e4ed080afd3b84bf591718551",
+      "declared": "0.15.0"
     }
   },
   "vendor": {
-    "path": "supabase/functions/_vendor/security-0.14.2",
-    "files": 74,
-    "manifestSha256": "f04b51e67a1b986788d4b7117ef2ec8bf45bfb3a062826b72a340fd89bb28585",
+    "path": "supabase/functions/_vendor/security-0.15.0",
+    "files": 75,
+    "manifestSha256": "5ee378f16f9d07d534f0c24ecf279c1b131a12e4ca44c19d2abc504c7b4c6b4b",
     "listed": [
-      "4cac7ff0678e71403015aff90bd5835bc330daf643860b836f551c324cb2879d  business/core.d.ts",
-      "0fb9d3cdcca118b33c06ed7683fa55e1d8430686f6e5c8b90f7ebd159686e733  business/core.js",
+      "919d88e5087cc59eddea0163b185ce3b15902285597f6e531f6827b8a22f569b  business/core.d.ts",
+      "3b2dc9288668548ea231a5bd42529fb76ee58a18559f71c6156ed6a4149a662e  business/core.js",
       "49382b42877b1e45b82a7b73c8e8e162bb270a13493954489f38ebe0127348b7  deno.json",
       "074e051ca0eae72c426338fa887838572a316f24170a50dc3705360dd46dc5e7  encoding/index.d.ts",
       "558cc3b10f7becad86a20d4423e00f55ab5d90147bd3ac8d49dd1729cd7da4b0  encoding/index.js",
@@ -44,8 +44,8 @@
       "9aefb41a481bc69c774c550bb744566b8b593301d1e5d6bba1a1312781ed7537  experimental/anon-membership-v2.js",
       "53baf655d7616c44fa46de637ea628bf376d89242366ec56f1ab31b917bfb876  experimental/anon-membership.d.ts",
       "47c4d361cc0c3b230b0d3ac49e814f3d473aad56a7e774bf47c1bc7093820b2b  experimental/anon-membership.js",
-      "1ee358789cd8ddf9fcdb0780ae4822936f77b591e21a45f1240b9eb4ee89493e  experimental/crypto-provider.d.ts",
-      "ba51a1fd8fd108352e0b03fe0c230f60bfa3107d9fba8c96865c4fe0e2447c91  experimental/crypto-provider.js",
+      "cb4650c56b338224add4a09387c76137d6bb5df8ba6c6425b44d086f3b9d2288  experimental/crypto-provider.d.ts",
+      "8a978174ec558e0821c9013099e65e407c6174bb31b2edc20c891b5ef5abad02  experimental/crypto-provider.js",
       "2ededb350c3f6843deacf7c1755ff75972d61331dacbc3d23844ade117084c58  experimental/directory-index-keys.d.ts",
       "a5da589fc274ca984ae22aec6a48bf8edcf76ee72a46ec2379715b07b83faf92  experimental/directory-index-keys.js",
       "3940d846ad6b2cbf8a466e43110a09cd92d650b71211b4e8fb3ada0ce9847562  experimental/franking.d.ts",
@@ -60,8 +60,9 @@
       "c53ad46beda3413e12e79272ad11e07dcbb6a26e5441d94809c1c6182343cbd6  experimental/pgm/verifiable-encryption.js",
       "4915810eda4e2de911fe7b89bd507e78464abe76a4990b24ca38151beeea8fcd  experimental/private-group.d.ts",
       "93d7d77643cb1867f9f2f54627df507872061711e7cf7f5d7fd0792a4ad47edc  experimental/private-group.js",
-      "9cc49cbca5f8051534352210011ab797197606930772d0cc289559bae96d7bac  experimental/sealed-sender.d.ts",
-      "2d2e52f45711da9edf63464e6747b71c9e8d83576a9edcc48b115f9cfa543e9d  experimental/sealed-sender.js",
+      "450d3926d04bb4ef7f2b75ca189a2e78b3a72c65619683f8e5e6788c9eac5760  experimental/provider-kat.js",
+      "091bc33e654acceda2930de5735f6119fe4d03d37ca78cba15956fccdd92daaf  experimental/sealed-sender.d.ts",
+      "79d088ebac0ac61e762c516042c793c8d6d446112d11c986209bda5fe2475b59  experimental/sealed-sender.js",
       "fdb88568c4d219acd1cc7d281ff35fd6f09b8b4536fac57b357462ca5a246464  experimental/transparency.d.ts",
       "78237b92ff7dfa0d13ceed6923c81df835eabda25ae375db9e877e9090f6c046  experimental/transparency.js",
       "b55ca9687dcec1d3998e94dae2e018ebfaa5aa555e5a7b6478ef02ec31cde691  experimental/witness.d.ts",
@@ -74,7 +75,7 @@
       "da103fd7b5e5477e5e344fa845b44afae93cf84a873bbb8964fc5dd956bc9e21  operations/restoration.js",
       "cca1fa2bbe3ac3f574316147fe7528c3fe54c59345cd4b81f9541bc205e19a7c  operations/security-events.d.ts",
       "c7de14069d570ef85795d7433881a871f8f736deae82f63087ee303562d448d8  operations/security-events.js",
-      "97781e85078fa396b7f64ed57604ae4c336a4477c01113a59480a98062ce8ad6  README.md",
+      "619dc39a09fb53da96bafb7715bf9d5c750c666137fc52f8531d7f0e146cdbdd  README.md",
       "2ece7b9db164322d39d6a181acbe6ac214c5d8460101b84099be0a5034dfdf6f  third_party/bbs-signatures/assert.d.ts",
       "aaeb7d77d77a2a02e212b6d71904f442eccfd08ae3f30dc6b0525b466297229c  third_party/bbs-signatures/assert.js",
       "8f3cf9f31639fe3af898f362869d1381622136a43aa84090e6da9dcae9c54610  third_party/bbs-signatures/bbs/blind/commitment.d.ts",
@@ -130,7 +131,7 @@
     }
   },
   "verificationStates": {
-    "publishedBaseline": "0.14.2",
+    "publishedBaseline": "0.15.0",
     "unreleasedCandidate": "0.15.0",
     "registryAdoption": "NOT STARTED (publication is a separate, authorized gate)",
     "productionDeployment": "NOT STARTED"
