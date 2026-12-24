@@ -11,17 +11,19 @@
  *   - a consumer commit moving without the manifest being refreshed.
  *
  * Modes:
- *   --write                 regenerate compatibility-0.13.0.json from the actual repositories and archives.
- *   --mode=published        declared == installed == the published baseline (0.12.0). Default.
- *   --mode=staged-candidate installed package must be the exact candidate (0.13.0); consumers are NOT adopted.
- *   --mode=post-publication declared == installed == the published 0.13.x version.
+ *   --write                 regenerate compatibility-<version>.json from the actual repositories and archives.
+ *   --mode=published        each consumer's installed package is the one it declares. Default. Before publication the
+ *                           website still declares the previous release; its server copy must remain compatible.
+ *   --mode=staged-candidate each consumer resolves the exact release under test.
+ *   --mode=post-publication app, website and server copy are all exactly the release under test.
  *
  * Every check prints PASS/FAIL/N-A with the values it compared. Exit code is non-zero if any check fails.
  * It never writes to a repository except the manifest in --write mode, and it never touches node_modules.
  */
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync, statSync, mkdtempSync, rmSync, copyFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 // Repositories are overridable so CI can check out all three side by side; the local defaults are the founder's
@@ -29,13 +31,11 @@ import path from "node:path";
 const SECURITY = process.env.SENTIENT_SECURITY_REPO || "D:/Sentient/sentient-security";
 const APP = process.env.SENTIENT_APP_REPO || "D:/Sentient/sentient-app";
 const WEBSITE = process.env.SENTIENT_WEBSITE_REPO || "D:/Sentient/sentient-website";
-const RELEASE = process.env.SENTIENT_RELEASE_DIR || "D:/Sentient/npm-release";
-const MANIFEST = path.join(SECURITY, "compatibility-0.13.0.json");
-// The candidate under test is overridable: a Category C release is built into its own directory, and continuing to
-// verify the ORIGINAL audited candidate while claiming to verify the coordinated one would make this gate report on an
-// archive nobody is releasing.
+const VERSION = JSON.parse(readFileSync(path.join(SECURITY, "package.json"), "utf8")).version;
+const MANIFEST = path.join(SECURITY, `compatibility-${VERSION}.json`);
+// The archive under test: by default the copy the application actually builds from.
 const CANDIDATE = process.env.SENTIENT_CANDIDATE_TGZ
-  || path.join(RELEASE, "candidate-0.13.0", "sentient012-security-0.13.0.tgz");
+  || path.join(APP, "vendor", `sentient012-security-${VERSION}.tgz`);
 const PKG = "@sentient012/security";
 
 const args = process.argv.slice(2);
@@ -104,7 +104,21 @@ const candidate = existsSync(CANDIDATE)
   : null;
 
 // ---- 2. vendor identity ------------------------------------------------------------------------
-const VENDOR = path.join(WEBSITE, "supabase", "functions", "_vendor", "security-0.13.0");
+// The server copy under test is the one the website's functions actually import (tests aside).
+const FUNCTIONS = path.join(WEBSITE, "supabase", "functions");
+function importedVendorVersions(dir, found = new Set()) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "_vendor" || entry.name === "node_modules") continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) importedVendorVersions(full, found);
+    else if (/\.(ts|js|mjs)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
+      for (const m of readFileSync(full, "utf8").matchAll(/_vendor\/security-(\d+\.\d+\.\d+)\//g)) found.add(m[1]);
+    }
+  }
+  return found;
+}
+const vendorVersions = [...(existsSync(FUNCTIONS) ? importedVendorVersions(FUNCTIONS) : [])];
+const VENDOR = path.join(FUNCTIONS, "_vendor", `security-${vendorVersions[0] || VERSION}`);
 const vendorFiles = [];
 if (existsSync(VENDOR)) {
   const walk = (dir, prefix = "") => {
@@ -165,9 +179,8 @@ if (write) {
     },
     native: { hostBundle, bundles: nativeBundles },
     verificationStates: {
-      publishedBaseline: "0.12.0",
+      publishedBaseline: webDeclared,
       unreleasedCandidate: candidate ? secPkg.version : null,
-      stagedConsumers: "see evidence-0.13.0-final-signal-parity-implementation/staged-swap-receipt.txt",
       registryAdoption: "NOT STARTED (publication is a separate, authorized gate)",
       productionDeployment: "NOT STARTED",
     },
@@ -221,10 +234,41 @@ if (!manifest) {
     }
     for (const copy of copies) compare(`${platform} native host bundle == package bundle`, copy.sha256, hostBundle?.sha256);
   }
-  // The vendor directory must be the candidate's own bytes, file for file.
+  // The archive the application builds from must hold exactly this repository's files.
   if (candidate) {
+    const work = mkdtempSync(path.join(tmpdir(), "sentient-gate-"));
     try {
-      readFileSync(CANDIDATE); // the archive is readable; membership is verified below by digest, not by tar
+      // Copied in first: tar reads a drive letter as a remote host.
+      copyFileSync(CANDIDATE, path.join(work, "release.tgz"));
+      execFileSync("tar", ["-xzf", "release.tgz"], { cwd: work });
+      const root = path.join(work, "package");
+      const differing = [];
+      let checked = 0;
+      const walk = (dir) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) { walk(full); continue; }
+          const name = rel(path.relative(root, full));
+          const own = path.join(SECURITY, name);
+          checked += 1;
+          // npm rewrites nothing but line endings can differ between checkouts.
+          if (!existsSync(own) || readFileSync(own, "utf8").replace(/\r\n/g, "\n") !== readFileSync(full, "utf8").replace(/\r\n/g, "\n")) differing.push(name);
+        }
+      };
+      walk(root);
+      if (!differing.length) pass("release archive holds exactly this repository's files", `${checked} files`);
+      else fail("release archive holds exactly this repository's files", differing.slice(0, 8).join(", "));
+    } catch (error) {
+      fail("release archive holds exactly this repository's files", String(error.message).slice(0, 160));
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  } else {
+    fail("release archive present", `missing ${rel(CANDIDATE)}`);
+  }
+  // The server copy must verify against its own recorded digests.
+  {
+    try {
       const sumsText = readFileSync(path.join(VENDOR, "SHA256SUMS"), "utf8").trim().split("\n");
       let mismatched = 0;
       for (const line of sumsText) {
@@ -241,35 +285,51 @@ if (!manifest) {
 }
 
 // ---- 6. consumers ------------------------------------------------------------------------------
-const expectInstalled = mode === "staged-candidate" || mode === "post-publication" ? secPkg.version : manifest?.consumers?.app?.declared || appDeclared;
+const versionOf = (declared) => /(\d+\.\d+\.\d+)(?:\.tgz)?$/.exec(String(declared))?.[1] ?? String(declared);
 for (const [name, root, declared] of [["app", APP, appDeclared], ["website", WEBSITE, webDeclared]]) {
+  const expected = mode === "published" ? versionOf(declared) : VERSION;
   const pkg = installed(root);
-  if (!pkg) {
-    na(`${name} installed package`, "node_modules/@sentient012/security is not installed");
-    continue;
-  }
-  compare(`${name} installed version == ${expectInstalled}`, pkg.version, expectInstalled);
-  if (mode === "published") {
-    compare(`${name} installed version == declared (${declared})`, pkg.version, declared);
-  }
-  // A1 recurrence guard: every subpath the sources import must exist in the installed package's exports.
-  const missing = [...importedSubpaths(root)].filter((spec) => {
+  if (mode !== "published") compare(`${name} declares ${VERSION}`, versionOf(declared), VERSION);
+  if (pkg) compare(`${name} installed version == ${expected}`, pkg.version, expected);
+  else na(`${name} installed package`, `not installed here; declared ${versionOf(declared)}`);
+  // A1 recurrence guard: every subpath the sources import must exist in the package's exports. Without an install
+  // the release's own export map is used, and the result says so.
+  const exported = pkg ? pkg.exports : secPkg.exports;
+  const imports = [...importedSubpaths(root)];
+  const missing = imports.filter((spec) => {
     const sub = spec.slice(PKG.length);
-    if (!sub) return false;
-    // The exports map keys are `./session/witness`, so a subpath specifier resolves to `.` + sub.
-    return !((`.${sub}` in pkg.exports) || sub === "/package.json" && "./package.json" in pkg.exports);
+    return sub && !(`.${sub}` in exported) && !(sub === "/package.json" && "./package.json" in exported);
   });
-  if (missing.length === 0) pass(`${name}: every imported subpath is exported by the installed package`, `${[...importedSubpaths(root)].length} distinct imports`);
-  else fail(`${name}: imported subpaths missing from the installed package`, missing.join(", "));
+  const against = pkg ? "installed package" : `release ${VERSION} export map`;
+  if (missing.length === 0) pass(`${name}: every imported subpath is exported by the ${against}`, `${imports.length} distinct imports`);
+  else fail(`${name}: imported subpaths missing from the ${against}`, missing.join(", "));
 }
 
-// ---- 7. Deno module graph ----------------------------------------------------------------------
-const FRANKING = path.join(WEBSITE, "supabase", "functions", "franking-report", "handler.ts");
-if (existsSync(FRANKING)) {
-  const text = readFileSync(FRANKING, "utf8");
-  const m = /from\s+"(\.\.\/_vendor\/([^/"]+)\/)/.exec(text);
-  if (!m) fail("franking handler vendor import", "no _vendor import found");
-  else compare("franking handler vendors the release under test", m[2], `security-${secPkg.version}`);
+// ---- 7. server copy ----------------------------------------------------------------------------
+if (vendorVersions.length !== 1) fail("server functions import exactly one vendored version", vendorVersions.join(", ") || "none found");
+else {
+  pass("server functions import exactly one vendored version", vendorVersions[0]);
+  if (mode === "post-publication") compare("server functions vendor the release under test", vendorVersions[0], VERSION);
+  // Every module the server holds must be the release's, or (before publication) still offer nothing the release
+  // has removed, so clients on the release and the server agree on every operation the server performs.
+  const names = (text) => new Set([...text.matchAll(/^export\s+(?:async\s+)?(?:function|const|class)\s+([A-Za-z0-9_$]+)/gm)].map((m) => m[1]));
+  const removed = [], changed = [];
+  for (const file of vendorFiles.filter((f) => f.name.endsWith(".js"))) {
+    const release = path.join(SECURITY, "dist", file.name);
+    if (!existsSync(release)) { removed.push(`${file.name} (file)`); continue; }
+    const mine = readFileSync(path.join(VENDOR, file.name), "utf8").replace(/\r\n/g, "\n");
+    const theirs = readFileSync(release, "utf8").replace(/\r\n/g, "\n");
+    if (mine === theirs) continue;
+    changed.push(file.name);
+    const now = names(theirs);
+    for (const n of names(mine)) if (!now.has(n)) removed.push(`${file.name}:${n}`);
+  }
+  if (removed.length) fail("server copy: nothing it uses was removed by the release", removed.join(", "));
+  else pass("server copy: nothing it uses was removed by the release", changed.length ? `changed: ${changed.join(", ")}` : "identical");
+  if (mode === "post-publication") {
+    if (!changed.length) pass("server copy is byte-identical to the release", `${vendorFiles.length} files`);
+    else fail("server copy is byte-identical to the release", changed.join(", "));
+  }
 }
 
 // ---- 8. report ---------------------------------------------------------------------------------

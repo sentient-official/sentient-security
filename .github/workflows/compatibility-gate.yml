@@ -1,6 +1,6 @@
 # Category C / A1 recurrence gate.
 #
-# One machine-readable manifest (compatibility-0.13.0.json) binds the security package identity, both consumer commits,
+# One machine-readable manifest (compatibility-<version>.json) binds the security package identity, both consumer commits,
 # their declared dependencies, the vendor tree, and the native host bundles. This workflow checks all three repositories
 # against it, so a release cannot be declared coordinated while a consumer compiles against a different package.
 name: Cross-repository compatibility
@@ -14,6 +14,10 @@ on:
       - ".github/workflows/compatibility-gate.yml"
   pull_request:
   workflow_dispatch:
+
+# The job only reads. The two consumer repositories are private: each is read with its own read-only deploy key.
+permissions:
+  contents: read
 
 jobs:
   gate:
@@ -29,12 +33,16 @@ jobs:
         with:
           repository: sentient012/sentient-app
           path: sentient-app
+          ssh-key: ${{ secrets.SENTIENT_APP_DEPLOY_KEY }}
+          persist-credentials: false
       - name: Check out the website
         uses: actions/checkout@v4
         continue-on-error: true
         with:
           repository: sentient012/sentient-website
           path: sentient-website
+          ssh-key: ${{ secrets.SENTIENT_WEBSITE_DEPLOY_KEY }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
