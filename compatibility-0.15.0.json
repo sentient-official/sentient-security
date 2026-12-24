@@ -1,11 +1,11 @@
 {
   "schema": "sentient-compatibility-v1",
   "release": "0.15.0",
-  "generatedAt": "2026-12-24T04:12:57.555Z",
+  "generatedAt": "2026-12-24T06:33:57.777Z",
   "security": {
     "repo": "D:/Sentient/sentient-security",
     "branch": "main",
-    "commit": "b4a91f4486b80b7fff08ed9220473c7f6a02ea11",
+    "commit": "4c4705584c420c34bfb345af77e5d04f9624a0b0",
     "candidate": {
       "path": "D:/Sentient/sentient-app/vendor/sentient012-security-0.15.0.tgz",
       "sha256": "421270e1ad6a651ebd631b21280c2f67fc7f35d88a7cee7be6ef52522f9900b3",
@@ -17,14 +17,14 @@
     "app": {
       "repo": "D:/Sentient/sentient-app",
       "branch": "master",
-      "commit": "221be04c77c2606bb314e14d4068c1d643d53d91",
+      "commit": "6407e1c7e5440d983c376c410349e9dd77fb9df4",
       "declared": "file:vendor/sentient012-security-0.15.0.tgz",
       "directoryTrustMode": "pinned-log"
     },
     "website": {
       "repo": "D:/Sentient/sentient-website",
       "branch": "main",
-      "commit": "a82cc0a9f301c7e0365f3d0d564cb1529b8f3c7f",
+      "commit": "f65a26ab924c92c588cfd7800069befc53b3be21",
       "declared": "0.14.2"
     }
   },
