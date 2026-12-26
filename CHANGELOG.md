@@ -8,6 +8,18 @@ separately; their changes are included in `0.14.2` and recorded below. The npm p
 the version-driven release workflow; no hybrid-signed release manifest or root-signed tag exists for `0.14.2` (see
 `docs/release-trust-transition.md`).
 
+## 0.17.0 (unreleased) - ratcheted business messaging and a separately keyed history archive
+
+Additive. No existing wire format or protocol id changes. Nothing uses these modules until an application wires them in.
+
+- **business/live (sentient-business-live-v1).** Business messages device-to-device over PQXDH and the Triple Ratchet, with
+  the expected identity of every device taken from signed lists, context binding, and state committed with the message.
+  Terminal live identities are vouched for by the signing key the organization roster lists.
+- **business/archive (sentient-business-archive-v1).** An end-to-end encrypted organization history with its own key
+  hierarchy (principal, recovery, department, conversation), a random key per record, roster-signed public keys, signed
+  grants, rollback and equivocation refusal, per-sender record chains and codes for offline device replacement. Archived
+  records do not have forward secrecy: a holder of a granted key can read them while they are stored.
+
 ## 0.16.1 (2026-12-26) - account signing identity for device linking
 
 Additive. No wire-format or protocol-id change. Older clients interoperate.
