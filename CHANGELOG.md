@@ -12,9 +12,9 @@ the version-driven release workflow; no hybrid-signed release manifest or root-s
 
 No wire-format or protocol-id change. Older clients interoperate.
 
-- **session/device-list: `planOwnDeviceList`, `deviceApprovalCode`.** Device linking now needs the owner's
-  approval: a new device is added to the account's signed list only after the owner approves it, comparing a 30-digit
-  code on both devices. Applications should build their list with the planner.
+- **session/device-list: `planOwnDeviceList`, `deviceApprovalCode`.** A planner for applications that require the owner
+  to approve a new device before it joins the account's signed list, by comparing a 30-digit code on both devices.
+  Whether approval is required is each application's choice; publishing this library does not by itself enforce it.
 - **business/conversation-keys: `EPOCH_MAX_AGE_MS`.** A conversation key in use for 24 hours is replaced by a new
   epoch before the next send, not only when the audience changes. A failed scheduled rotation never blocks delivery.
   This limits what a disclosed conversation key opens. It is not forward secrecy against a stolen device key:
