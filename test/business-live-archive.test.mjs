@@ -321,3 +321,20 @@ test("a customer session identity vouches for the business identity and history 
   const record = await A.sealRecordWithIdentity({ target, context, content: { text: "from the phone" }, self: live });
   assert.deepEqual(A.openRecord({ record, seeds, senderPublicKeys: X.publicIdentity(live), expected: { messageId: "m" } }), { text: "from the phone" });
 });
+
+test("live: a reinstalled device (same address, new identity) gets a new session, not the old one", async () => {
+  const w = world();
+  const terminal = await w.device("agent1", "term1");
+  const first = await w.device("cust", "phone");
+  const a = context("business");
+  const one = await terminal.session.encrypt(a, { text: "one" }, [first.address]);
+  await first.session.decrypt(a, one.envelopes[0]);
+  const b = context();
+  await terminal.session.decrypt(b, (await first.session.encrypt(b, { text: "back" }, [terminal.address])).envelopes[0]);
+
+  const again = await w.device("cust", "phone");
+  const c = context("business");
+  const two = await terminal.session.encrypt(c, { text: "two" }, [again.address]);
+  assert.equal(two.envelopes[0].kind, "initial");
+  assert.deepEqual(await again.session.decrypt(c, two.envelopes[0]), { text: "two" });
+});

@@ -136,8 +136,13 @@ export function createBusinessLive(deps: LiveDependencies) {
     const value = await store.get(key);
     return value ? (JSON.parse(value) as T) : null;
   };
-  const sessionsOf = async (peer: Address): Promise<R.RatchetState[]> => (await json<{ states: R.RatchetState[] }>(sessionKey(peer)))?.states ?? [];
-  const saveSessions = (peer: Address, states: R.RatchetState[]): [string, string] => [sessionKey(peer), JSON.stringify({ states: states.slice(0, MAX_SESSIONS_PER_PEER) })];
+  // Sessions belong to the peer identity they were made with: a reinstalled device (new identity) starts afresh,
+  // and a session with an identity that is no longer the expected one is never used again.
+  const sessionsOf = async (peer: Address, identity: X.PublicIdentity): Promise<R.RatchetState[]> => {
+    const saved = await json<{ ik: string; states: R.RatchetState[] }>(sessionKey(peer));
+    return saved?.ik === identity.ik ? saved.states : [];
+  };
+  const saveSessions = (peer: Address, identity: X.PublicIdentity, states: R.RatchetState[]): [string, string] => [sessionKey(peer), JSON.stringify({ ik: identity.ik, states: states.slice(0, MAX_SESSIONS_PER_PEER) })];
 
   async function expected(address: Address): Promise<X.PublicIdentity> {
     const identity = await deps.expectedIdentity(address);
@@ -189,18 +194,18 @@ export function createBusinessLive(deps: LiveDependencies) {
         await store.withLock(sessionKey(to), async () => {
           const identity = await expected(to);
           const inner = canonicalize({ v: BUSINESS_LIVE_VERSION, context, from: me, to, content });
-          const states = await sessionsOf(to);
+          const states = await sessionsOf(to, identity);
           const active = states[0];
           if (active) {
             const out = await R.encryptAsync(active, inner);
-            await store.putMany([saveSessions(to, [out.state, ...states.slice(1)])]);
+            await store.putMany([saveSessions(to, identity, [out.state, ...states.slice(1)])]);
             envelopes.push({ v: BUSINESS_LIVE_VERSION, from: me, to, kind: "ratchet", body: out.message });
             return;
           }
           const bundle = await deps.claimBundle(to);
           if (!bundle) throw new BusinessLiveError("no_prekeys", "This device has not published encryption keys yet.");
           const out = await X.initiateAsync({ self, bundle, expectedResponder: identity, plaintext: inner });
-          await store.putMany([saveSessions(to, [out.state])]);
+          await store.putMany([saveSessions(to, identity, [out.state])]);
           envelopes.push({ v: BUSINESS_LIVE_VERSION, from: me, to, kind: "initial", body: out.message });
         });
       } catch (error) {
@@ -242,7 +247,7 @@ export function createBusinessLive(deps: LiveDependencies) {
       const kept = await store.get(contentKey(context, from));
       if (kept !== null) return JSON.parse(kept);
       const identity = await expected(from);
-      const states = await sessionsOf(from);
+      const states = await sessionsOf(from, identity);
       if (envelope.kind === "initial") {
         return store.withLock(PREKEYS, async () => {
           const saved = await json<{ store: X.PrekeyStore; spkAt: string }>(PREKEYS);
@@ -250,7 +255,7 @@ export function createBusinessLive(deps: LiveDependencies) {
           const out = await X.respondAsync({ self, store: saved.store, message: envelope.body as X.InitialMessage, expectedInitiator: identity, now: now() });
           const content = openInner(out.plaintext, context, from);
           await store.putMany([
-            saveSessions(from, [out.state, ...states]),
+            saveSessions(from, identity, [out.state, ...states]),
             [PREKEYS, JSON.stringify({ ...saved, store: out.store })],
             [contentKey(context, from), JSON.stringify(content)],
           ]);
@@ -269,7 +274,7 @@ export function createBusinessLive(deps: LiveDependencies) {
         }
         const content = openInner(out.plaintext, context, from);
         await store.putMany([
-          saveSessions(from, [out.state as R.RatchetState, ...states.filter((_, j) => j !== i)]),
+          saveSessions(from, identity, [out.state as R.RatchetState, ...states.filter((_, j) => j !== i)]),
           [contentKey(context, from), JSON.stringify(content)],
         ]);
         return content;
