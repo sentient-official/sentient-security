@@ -577,6 +577,10 @@ async function signMessageAsync(self: DeviceIdentitySecrets, message: Uint8Array
 export const GENERIC_SIGNING_CONTEXTS: ReadonlySet<string> = new Set([
   "sentient-device-list-v0-experimental/statement",
   "sentient-call-key-binding-v0-experimental",
+  // business/live.ts: the account's session identity vouches for this device's business messaging identity.
+  "sentient-business-live-v1/customer-identity",
+  // business/archive.ts: a history record, signed by the business messaging identity (which may be vault held).
+  "sentient-business-archive-v1/record",
 ]);
 const RESERVED_CONTEXT_PREFIX = `${PQXDH_PROTOCOL}/`;
 

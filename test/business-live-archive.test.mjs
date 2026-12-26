@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as X from "../dist/experimental/pqxdh.js";
 import { createBusinessLive } from "../dist/business/live.js";
+import * as L from "../dist/business/live.js";
 import * as A from "../dist/business/archive.js";
 
 // ---- live --------------------------------------------------------------------------------------
@@ -298,4 +299,25 @@ test("live: only the roster's signing key can vouch for a Terminal's live identi
   assert.equal(verifyTerminalIdentity(binding, ORG, null), null);
   const swapped = X.publicIdentity(X.newDeviceIdentity("agent", "agent-term"));
   assert.equal(verifyTerminalIdentity({ ...binding, identity: swapped }, ORG, o.agent.pub), null);
+});
+
+test("a customer session identity vouches for the business identity and history can be signed by it", async () => {
+  const session = X.newDeviceIdentity("customer", "phone");
+  const live = X.newDeviceIdentity("customer", "phone");
+  const livePublic = X.publicIdentity(live);
+  const binding = await L.bindCustomerIdentity({ identity: livePublic, sessionIdentity: session });
+  assert.deepEqual(L.verifyCustomerIdentity(binding, X.publicIdentity(session)), livePublic);
+  const other = X.newDeviceIdentity("customer", "phone");
+  assert.equal(L.verifyCustomerIdentity(binding, X.publicIdentity(other)), null, "another session identity");
+  assert.equal(L.verifyCustomerIdentity({ ...binding, identity: X.publicIdentity(other) }, X.publicIdentity(session)), null, "substituted identity");
+  await assert.rejects(L.bindCustomerIdentity({ identity: X.publicIdentity(X.newDeviceIdentity("customer", "tablet")), sessionIdentity: session }), /binding_device/);
+
+  const signer = X.newDeviceIdentity("admin", "bterm:a");
+  const signerPublic = X.publicIdentity(signer);
+  const seeds = A.newKeySeeds();
+  const target = A.createKeyStatement({ organizationId: "org", key: { kind: "department", id: "org", generation: 1 }, seeds, signer: { keyId: "bterm:a", signingKeys: X.signingKeysOf(signer) }, createdAt: new Date().toISOString() });
+  assert.ok(A.verifyKeyStatement(target, { organizationId: "org", signers: () => signerPublic }));
+  const context = { organizationId: "org", interactionId: "i", messageId: "m", senderType: "consumer", senderId: "customer", senderKeyId: "phone", createdAt: new Date().toISOString(), sequence: 1, previousDigest: "" };
+  const record = await A.sealRecordWithIdentity({ target, context, content: { text: "from the phone" }, self: live });
+  assert.deepEqual(A.openRecord({ record, seeds, senderPublicKeys: X.publicIdentity(live), expected: { messageId: "m" } }), { text: "from the phone" });
 });

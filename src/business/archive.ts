@@ -25,6 +25,7 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { bytesToHex, concatBytes, randomBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { base64 } from "@scure/base";
+import { signHybridWithIdentityAsync, type DeviceIdentitySecrets } from "../experimental/pqxdh.js";
 import { hybridOpen, hybridSeal, type SealedBox } from "../kem/index.js";
 import { canonicalBytes, canonicalize, kemKeysFromSeeds, signHybrid, verifyHybrid } from "./core.js";
 
@@ -234,6 +235,17 @@ export function openGrant(params: { grant: Grant; key: KeyStatement; holder: Key
 // ---- Records -------------------------------------------------------------------------------------
 /** Writing needs only public keys and the sender's signing key, so it never waits for another device. */
 export function sealRecord(params: { target: KeyStatement; context: RecordContext; content: unknown; signingKeys: SigningKeys }): ArchiveRecord {
+  const unsigned = buildRecord(params);
+  return { ...unsigned, signature: signHybrid(RECORD_CONTEXT, unsigned, params.signingKeys) };
+}
+
+/** The same record, signed by a device identity whose signing keys may be held in the hardware key vault. */
+export async function sealRecordWithIdentity(params: { target: KeyStatement; context: RecordContext; content: unknown; self: DeviceIdentitySecrets }): Promise<ArchiveRecord> {
+  const unsigned = buildRecord(params);
+  return { ...unsigned, signature: await signHybridWithIdentityAsync(RECORD_CONTEXT, unsigned, params.self) };
+}
+
+function buildRecord(params: { target: KeyStatement; context: RecordContext; content: unknown }): Omit<ArchiveRecord, "signature"> {
   const { target, context } = params;
   if (target.key.kind !== "conversation" && target.key.kind !== "department") throw fail("record_target");
   if (target.organizationId !== context.organizationId) throw fail("record_organization");
@@ -258,8 +270,7 @@ export function sealRecord(params: { target: KeyStatement; context: RecordContex
   const ciphertext = b64(xchacha20poly1305(recordKey, nonce, aad).encrypt(utf8ToBytes(canonicalize(params.content))));
   const keyBox = hybridSeal({ plaintext: recordKey, recipient: target, header: { v: BUSINESS_ARCHIVE_VERSION, record: bytesToHex(sha256(aad)) }, kdfInfo: RECORD_CONTEXT, rand: randomBytes });
   recordKey.fill(0);
-  const unsigned = { header, nonce: b64(nonce), ciphertext, keyBox };
-  return { ...unsigned, signature: signHybrid(RECORD_CONTEXT, unsigned, params.signingKeys) };
+  return { header, nonce: b64(nonce), ciphertext, keyBox };
 }
 
 export function recordDigest(record: ArchiveRecord): string {

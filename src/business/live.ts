@@ -100,6 +100,27 @@ export function verifyTerminalIdentity(binding: TerminalIdentityBinding, organiz
   return X.verifyPublicIdentity(binding.identity) ? binding.identity : null;
 }
 
+/*
+ * A customer device's live identity is separate from its session identity (its own ratchets and prekeys) and is
+ * vouched for by it, so whatever verifies the session identity (signed device list, key log, pins) covers it.
+ */
+const CUSTOMER_BINDING_CONTEXT = `${BUSINESS_LIVE_VERSION}/customer-identity`;
+export type CustomerIdentityBinding = { identity: X.PublicIdentity; signature: { ed25519: string; mlDsa: string } };
+
+export async function bindCustomerIdentity(params: { identity: X.PublicIdentity; sessionIdentity: X.DeviceIdentitySecrets }): Promise<CustomerIdentityBinding> {
+  const { identity, sessionIdentity } = params;
+  if (identity.userId !== sessionIdentity.userId || identity.deviceId !== sessionIdentity.deviceId) throw new BusinessLiveError("binding_device");
+  return { identity, signature: await X.signHybridWithIdentityAsync(CUSTOMER_BINDING_CONTEXT, { identity }, sessionIdentity) };
+}
+
+/** `session` must already be verified (signed device list or pin). Returns the vouched live identity, or null. */
+export function verifyCustomerIdentity(binding: CustomerIdentityBinding | null | undefined, session: X.PublicIdentity | null): X.PublicIdentity | null {
+  if (!binding?.identity || !binding.signature || !session) return null;
+  if (binding.identity.userId !== session.userId || binding.identity.deviceId !== session.deviceId) return null;
+  if (!verifyHybrid(CUSTOMER_BINDING_CONTEXT, { identity: binding.identity }, binding.signature, session).both) return null;
+  return X.verifyPublicIdentity(binding.identity) ? binding.identity : null;
+}
+
 const addressKey = (a: Address) => `${a.userId}:${a.deviceId}`;
 const sessionKey = (a: Address) => `live-session:${addressKey(a)}`;
 const contentKey = (context: LiveContext, from: Address) => `live-msg:${context.interactionId}:${context.messageId}:${addressKey(from)}`;
