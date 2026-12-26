@@ -210,3 +210,54 @@ export function compareGossip(pinned: DeviceListStatement, seenByPeer: { version
   if (seenByPeer.version === pinned.version) return seenByPeer.digest === deviceListDigest(pinned) ? { status: "consistent" } : { status: "equivocation", version: pinned.version };
   return seenByPeer.version > pinned.version ? { status: "peer_ahead", version: seenByPeer.version } : { status: "peer_behind" };
 }
+
+/** An identity the account owner approved on this device (compared out of band by its approval code). */
+export type DeviceApproval = { deviceId: string; ik: string; ed25519_public_key: string; ml_dsa_public_key: string };
+
+const sameDevice = (a: DeviceApproval, b: DeviceApproval) =>
+  a.deviceId === b.deviceId && a.ik === b.ik && a.ed25519_public_key === b.ed25519_public_key && a.ml_dsa_public_key === b.ml_dsa_public_key;
+
+/**
+ * Which devices this account may sign next (0.16.0). The server's device rows can only REMOVE members: a row
+ * is signed in only if it is already on the trusted list this device holds, or the owner approved exactly that
+ * identity on this device. Everything else is returned as `pending` and must be confirmed by the user.
+ *
+ * `trusted` must be a list this device has verified against a key it already trusts, never the server's copy
+ * taken at face value.
+ */
+export function planOwnDeviceList(params: {
+  trusted: DeviceListStatement | null;
+  self: PublicIdentity;
+  registered: PublicIdentity[];
+  approved?: DeviceApproval[];
+}): { devices: PublicIdentity[]; pending: PublicIdentity[]; removed: string[] } {
+  const { trusted, self } = params;
+  const approved = params.approved ?? [];
+  const devices: PublicIdentity[] = [self];
+  const pending: PublicIdentity[] = [];
+  const seen = new Set([self.deviceId]);
+  for (const d of params.registered) {
+    if (d.userId !== self.userId || seen.has(d.deviceId) || !verifyPublicIdentity(d)) continue;
+    seen.add(d.deviceId);
+    const known = !!trusted && trusted.devices.some((t) => sameDevice(t, d));
+    if ((known || approved.some((a) => sameDevice(a, d))) && devices.length < MAX_DEVICES) devices.push(d);
+    else pending.push(d);
+  }
+  const kept = new Set(devices.map((d) => d.deviceId));
+  return { devices, pending, removed: (trusted?.devices ?? []).map((d) => d.deviceId).filter((id) => !kept.has(id)) };
+}
+
+/**
+ * 30-digit code of one device identity, shown on the new device and on the approving device. The two must
+ * match, because every device identity yields a different code.
+ */
+export function deviceApprovalCode(d: PublicIdentity): string {
+  const digest = sha256(canonicalBytes({ context: "sentient-device-approval-code-v1", userId: d.userId, deviceId: d.deviceId, ik: d.ik, ed25519: d.ed25519_public_key, mlDsa: d.ml_dsa_public_key }));
+  const groups: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    let value = 0;
+    for (let j = 0; j < 5; j++) value = (value * 256 + digest[i * 5 + j]!) % 100000;
+    groups.push(String(value).padStart(5, "0"));
+  }
+  return groups.join(" ");
+}

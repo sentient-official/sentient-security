@@ -56,6 +56,20 @@ function epochRow(state, epoch) {
   return (state.epochs || []).find(e => e.epoch === epoch) || null;
 }
 
+/** How long one conversation key is used for sending before a new epoch replaces it. */
+export const EPOCH_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+function epochExpired(state, epoch, nowIso) {
+  const created = parseTime(epochRow(state, epoch)?.created_at);
+  const at = parseTime(nowIso);
+  return created !== null && at !== null && at - created >= EPOCH_MAX_AGE_MS;
+}
+
+function canRotate(state, local) {
+  return Boolean(state.self?.in_audience && local.signingKeys
+    && (state.required_recipients || []).some(r => r.kind === local.recipientKind && r.key_id === local.recipientKeyId));
+}
+
 export function unwrapMyConversationKeys({ state, recipientPrivate, recipientKind, recipientKeyId }) {
   const lookup = signingKeyLookup(state);
   const keys = new Map();
@@ -161,7 +175,11 @@ export async function syncConversationKeys({ state: initialState, local, api, fo
 
     const current = state.current_epoch ?? null;
     if (!forSend) return { state, keys, failures, sendEpoch: null, sendKey: null, filled };
-    if (current !== null && !state.rotation_required && keys.has(current)) {
+    const usable = current !== null && !state.rotation_required && keys.has(current);
+    // 0.16.0: a key in use for longer than the maximum age is replaced, so that a disclosed conversation key
+    // stops opening new messages even when the audience never changes.
+    const aged = usable && epochExpired(state, current, now());
+    if (usable && (!aged || !canRotate(state, local))) {
       return { state, keys, failures, sendEpoch: current, sendKey: keys.get(current), filled };
     }
 
@@ -184,7 +202,11 @@ export async function syncConversationKeys({ state: initialState, local, api, fo
       keys.set(epoch, conversationKey);
       return { state, keys, failures, sendEpoch: epoch, sendKey: conversationKey, filled };
     } catch (error) {
-      if (!isEpochConflict(error)) throw error;
+      if (!isEpochConflict(error)) {
+        // A scheduled rotation must never block delivery: the current key is still authorized.
+        if (aged) return { state, keys, failures, sendEpoch: current, sendKey: keys.get(current), filled };
+        throw error;
+      }
       state = await api.load();
     }
   }

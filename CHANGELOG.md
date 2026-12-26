@@ -1,12 +1,24 @@
 # Changelog
 
-## Release status (2026-12-15)
+## Release status (2026-12-26)
 
-`0.14.2` is the current public release (`0.15.0` is in release, see below) (GitHub tag `v0.14.2`; npm `@sentient012/security@0.14.2`) and the first public
-release after `0.12.0`. Versions `0.13.0`, `0.13.1` and `0.14.0` were development milestones and were not published
+`0.16.0` is the current release (GitHub tag `v0.16.0`; npm `@sentient012/security@0.16.0`), following `0.15.0` and
+`0.14.2`, which was the first public release after `0.12.0`. Versions `0.13.0`, `0.13.1` and `0.14.0` were development milestones and were not published
 separately; their changes are included in `0.14.2` and recorded below. The npm publication carries npm provenance from
 the version-driven release workflow; no hybrid-signed release manifest or root-signed tag exists for `0.14.2` (see
 `docs/release-trust-transition.md`).
+
+## 0.16.0 (2026-12-26) - approved device linking, scheduled business key rotation
+
+No wire-format or protocol-id change. Older clients interoperate.
+
+- **session/device-list: `planOwnDeviceList`, `deviceApprovalCode`.** Device linking now needs the owner's
+  approval: a new device is added to the account's signed list only after the owner approves it, comparing a 30-digit
+  code on both devices. Applications should build their list with the planner.
+- **business/conversation-keys: `EPOCH_MAX_AGE_MS`.** A conversation key in use for 24 hours is replaced by a new
+  epoch before the next send, not only when the audience changes. A failed scheduled rotation never blocks delivery.
+  This limits what a disclosed conversation key opens. It is not forward secrecy against a stolen device key:
+  earlier epochs stay sealed to the same device keys so that history remains readable.
 
 ## 0.15.0 (2026-12-21) - provider performance
 
