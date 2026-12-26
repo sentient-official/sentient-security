@@ -2,11 +2,21 @@
 
 ## Release status (2026-12-26)
 
-`0.16.0` is the current release (GitHub tag `v0.16.0`; npm `@sentient012/security@0.16.0`), following `0.15.0` and
+`0.16.1` is the current release (GitHub tag `v0.16.1`; npm `@sentient012/security@0.16.1`), following `0.16.0`, `0.15.0` and
 `0.14.2`, which was the first public release after `0.12.0`. Versions `0.13.0`, `0.13.1` and `0.14.0` were development milestones and were not published
 separately; their changes are included in `0.14.2` and recorded below. The npm publication carries npm provenance from
 the version-driven release workflow; no hybrid-signed release manifest or root-signed tag exists for `0.14.2` (see
 `docs/release-trust-transition.md`).
+
+## 0.16.1 (2026-12-26) - account signing identity for device linking
+
+Additive. No wire-format or protocol-id change. Older clients interoperate.
+
+- **session/device-list: `accountAuthorityIdentity`, `isAccountAuthority`, `authorityGeneration`.** A signing identity
+  derived from the two account keys and listed in the account's signed device list, so a device that holds the keys
+  can add itself with no other device involved. Anyone who holds both keys can do the same.
+- **session/device-list: `verifyDeviceListChain`, `verifyListSignature`.** A peer whose pinned list is several versions
+  old can verify each signed step to the newest one.
 
 ## 0.16.0 (2026-12-26) - approved device linking, scheduled business key rotation
 

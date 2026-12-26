@@ -31,13 +31,14 @@
  * consumer devices; a business's devices belong in a separate,
  * organization-scoped list and must never appear in a consumer's list.
  */
+import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
-import { bytesToHex } from "@noble/hashes/utils.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 
 import { canonicalBytes } from "../encoding/index.js";
 import { signHybrid, verifyHybrid } from "../business/core.js";
 import type { PublicIdentity } from "./pqxdh.js";
-import { signHybridWithIdentityAsync, signingKeysOf, verifyPublicIdentity, type DeviceIdentitySecrets } from "./pqxdh.js";
+import { newDeviceIdentity, signHybridWithIdentityAsync, signingKeysOf, verifyPublicIdentity, type DeviceIdentitySecrets } from "./pqxdh.js";
 
 export const DEVICE_LIST_PROTOCOL = "sentient-device-list-v0-experimental" as const;
 const CONTEXT = `${DEVICE_LIST_PROTOCOL}/statement`;
@@ -260,4 +261,60 @@ export function deviceApprovalCode(d: PublicIdentity): string {
     groups.push(String(value).padStart(5, "0"));
   }
   return groups.join(" ");
+}
+
+// --- Account authority (0.16.1) --------------------------------------------
+/*
+ * A signing identity derived from the two account keys, listed as a member of
+ * the account's device list. A device that holds the keys can sign itself into
+ * the list, and peers accept that by the ordinary rule (signed by a member of
+ * the list they trust). It is not a device: nothing is encrypted to it. The
+ * server never sees its private half. Anyone who holds both account keys can
+ * derive it; rotating the keys (a higher generation) replaces it.
+ */
+export const ACCOUNT_AUTHORITY_PREFIX = "account-authority:";
+
+export function isAccountAuthority(d: { deviceId?: string } | null | undefined): boolean {
+  return !!d?.deviceId?.startsWith(ACCOUNT_AUTHORITY_PREFIX);
+}
+
+export function authorityGeneration(d: { deviceId: string }): number {
+  const n = Number(d.deviceId.slice(ACCOUNT_AUTHORITY_PREFIX.length));
+  return Number.isSafeInteger(n) && n > 0 ? n : 0;
+}
+
+/** Deterministic: the same keys and account give the same signing keys everywhere. The generation only labels the entry. */
+export function accountAuthorityIdentity(params: { keys: readonly [string, string]; userId: string; generation: number }): DeviceIdentitySecrets {
+  const { keys, userId, generation } = params;
+  if (!keys.every((k) => /^\d{20}$/.test(k))) throw new DeviceListError("account_keys");
+  if (!Number.isSafeInteger(generation) || generation < 1) throw new DeviceListError("generation");
+  const material = hkdf(sha256, utf8ToBytes([...keys].sort().join("")), utf8ToBytes(userId), utf8ToBytes("sentient-account-authority-v1"), 96);
+  let used = 0;
+  const identity = newDeviceIdentity(userId, `${ACCOUNT_AUTHORITY_PREFIX}${generation}`, (n: number) => material.slice(used, (used += n)));
+  material.fill(0);
+  return identity;
+}
+
+/** True when `list` is validly signed by a member it names (checked as of its own issue date, so age does not matter). */
+export function verifyListSignature(list: DeviceListStatement): boolean {
+  const signer = list?.devices?.find((d) => d.deviceId === list.signerDeviceId);
+  return !!signer && verifyStatement(list, signer);
+}
+
+/**
+ * Follows the signed history from a trusted list to the newest one. Every step must be signed by a member of the step
+ * before it, exactly as if the peer had seen each list when it was published. Returns the newest list, or null when
+ * any link fails. Only the newest list has to be unexpired.
+ */
+export function verifyDeviceListChain(trusted: DeviceListStatement, history: DeviceListStatement[], opts: { now?: Date } = {}): DeviceListStatement | null {
+  const steps = history.filter((s) => s && s.version > trusted.version).sort((a, b) => a.version - b.version);
+  let current = trusted;
+  for (let i = 0; i < steps.length; i++) {
+    const next = steps[i]!;
+    const at = i === steps.length - 1 ? (opts.now ?? new Date()) : new Date(Date.parse(next.issuedAt));
+    const verdict = evaluateDeviceList(current, next, { now: at });
+    if (verdict.status !== "changed") return null;
+    current = verdict.accepted;
+  }
+  return steps.length ? current : null;
 }
