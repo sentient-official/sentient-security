@@ -333,3 +333,16 @@ contact rules, rate limiting, device enrollment, attestation and revocation,
 push notification delivery, TURN, the apps' platform secure storage, and the
 operational security of Sentient's infrastructure are part of Sentient's
 security but are implemented in the app, Terminal and backend codebases.
+
+## Business messaging and organization history (0.17.0)
+
+| Compromise | Live messages (business-live) | Organization history (business-archive) |
+|---|---|---|
+| Server or database | Sees routing metadata and ciphertext. Can withhold or delay. Cannot add a recipient or substitute a key that passes the signed-list or roster check. | Sees signed public keys, sealed grants, ciphertext, who was granted what. Cannot decrypt. Can withhold records; gaps inside a sender's chain are detectable, a missing newest record is not. |
+| One device's current ratchet state | Later messages recover after the ratchet steps; earlier messages stay unreadable. | Not affected unless the device also holds a history key. |
+| One employee's history key or code | Not affected. | Everything that employee was granted, for as long as it is stored, including past messages. |
+| A department or inbox key | Not affected. | Every record sealed to that key version. Rotation protects only later records. |
+| Recovery code | Not affected. | Everything granted to the recovery key. Keep it offline. |
+
+Revocation cannot erase what an authorized device already read. An authorized employee can copy what they can read. The history
+archive is a deliberate difference from Signal, which keeps no server-side history readable by anyone other than the participant.

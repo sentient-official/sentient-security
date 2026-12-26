@@ -8,7 +8,7 @@ separately; their changes are included in `0.14.2` and recorded below. The npm p
 the version-driven release workflow; no hybrid-signed release manifest or root-signed tag exists for `0.14.2` (see
 `docs/release-trust-transition.md`).
 
-## 0.17.0 (unreleased) - ratcheted business messaging and a separately keyed history archive
+## 0.17.0 (2026-12-26) - ratcheted business messaging and a separately keyed history archive
 
 Additive. No existing wire format or protocol id changes. Nothing uses these modules until an application wires them in.
 
@@ -19,6 +19,9 @@ Additive. No existing wire format or protocol id changes. Nothing uses these mod
   hierarchy (principal, recovery, department, conversation), a random key per record, roster-signed public keys, signed
   grants, rollback and equivocation refusal, per-sender record chains and codes for offline device replacement. Archived
   records do not have forward secrecy: a holder of a granted key can read them while they are stored.
+- **Identity binding.** A customer device's messaging identity is vouched for by its session identity; a Terminal's by the
+  roster-listed signing key. Live sessions belong to the peer identity they were made with. History records can be signed by
+  vault-held keys. Two signing contexts are added to the generic identity-signing allow list for this.
 
 ## 0.16.1 (2026-12-26) - account signing identity for device linking
 

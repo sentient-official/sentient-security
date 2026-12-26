@@ -274,3 +274,19 @@ document  = { receipt, signature: { ed25519, mlDsa } }
 * A deployment with no scanner records no scan claim at all; such an attachment is delivered as unscanned and is
   never represented as scanned. Rows recorded before receipts existed are refused unless the operator sets the
   explicit `ATTACHMENT_SCAN_RECEIPTS=legacy_grace` migration window, which cannot cover rows written afterwards.
+
+## sentient-business-live-v1 (experimental)
+
+Business messages, one envelope per recipient device, over sentient-pqxdh and sentient-tr-v1. The plaintext inside the ratchet
+is `{v, context, from, to, content}`, so an envelope cannot be moved to another conversation, message, sender or device. The
+expected identity of each address comes from signed sources: a Terminal identity is signed by the key the organization roster
+lists; a customer device identity is signed by its session identity, which the signed device list names. Sessions are stored
+per peer identity. Unlike the initial PQXDH message, these bindings are ordinary signatures.
+
+## sentient-business-archive-v1 (experimental)
+
+Organization history. Public keys (principal, recovery, department, conversation; X25519 + ML-KEM-768) are used only with a
+statement signed by an authorized Terminal; the newest accepted generation is pinned. Private seeds move only in grants sealed
+to another such key and signed by the granter. Each record has a random XChaCha20-Poly1305 key sealed to the conversation or
+department key, is signed by the sending device and links to that sender's previous record. Principal and recovery keys derive
+from 160-bit random codes. There is no forward secrecy for records.
