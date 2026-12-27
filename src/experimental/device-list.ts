@@ -75,7 +75,8 @@ function body(s: Omit<DeviceListStatement, "signature">) {
 
 /** Commitment to one exact signed list. Peers exchange (version, digest) inside authenticated sessions to detect forks. */
 export function deviceListDigest(s: DeviceListStatement): string {
-  return bytesToHex(sha256(canonicalBytes({ ...body(s), signature: s.signature })));
+  // Only the two signatures: unsigned extras must not change the fingerprint (a server could fake a split view).
+  return bytesToHex(sha256(canonicalBytes({ ...body(s), signature: { ed25519: s.signature.ed25519, mlDsa: s.signature.mlDsa } })));
 }
 
 /** Signs a new list. The signer must be in `devices` (it approves the result). */
