@@ -58,6 +58,35 @@ export function hybridSeal(params: {
   return { ...sealedHeader, nonce: toB64(nonce), sealed: toB64(sealed) };
 }
 
+/**
+ * hybridSeal with the three public-key operations supplied by the caller, so they can run on a native
+ * provider off the JavaScript thread. Same format: `hybridOpen` opens the result.
+ */
+export async function hybridSealAsync(params: {
+  plaintext: Uint8Array;
+  recipient: KemRecipient;
+  header: Record<string, unknown>;
+  kdfInfo: string;
+  rand: (length: number) => Uint8Array;
+  generate: () => Promise<{ publicKey: Uint8Array; privateKey: Uint8Array }>;
+  x25519: (privateKey: Uint8Array, publicKey: Uint8Array) => Promise<Uint8Array>;
+  encapsulate: (publicKey: Uint8Array) => Promise<{ cipherText: Uint8Array; sharedSecret: Uint8Array }>;
+}): Promise<SealedBox> {
+  const ephemeral = await params.generate();
+  const [x25519Shared, { cipherText, sharedSecret }] = await Promise.all([
+    params.x25519(ephemeral.privateKey, asBytes(params.recipient.x25519PublicKey)),
+    params.encapsulate(asBytes(params.recipient.mlKemPublicKey)),
+  ]);
+  const sealedHeader = { ...params.header, ephemeralX25519PublicKey: toB64(ephemeral.publicKey), mlKemCiphertext: toB64(cipherText) };
+  const aad = canonicalBytes(sealedHeader);
+  const ikm = concatBytes(x25519Shared, sharedSecret);
+  const kek = hkdf(sha256, ikm, sha256(aad), utf8ToBytes(params.kdfInfo), 32);
+  const nonce = params.rand(24);
+  const sealed = xchacha20poly1305(kek, nonce, aad).encrypt(params.plaintext);
+  wipe(ephemeral.privateKey, x25519Shared, sharedSecret, ikm, kek);
+  return { ...sealedHeader, nonce: toB64(nonce), sealed: toB64(sealed) };
+}
+
 export function hybridOpen(params: { box: SealedBox; recipientPrivate: KemRecipientPrivate; kdfInfo: string; fail: Fail }): Uint8Array {
   const { nonce, sealed, ...sealedHeader } = params.box;
   const aad = canonicalBytes(sealedHeader);

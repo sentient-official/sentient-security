@@ -59,6 +59,28 @@ export function wipe(...buffers: (Uint8Array | null | undefined)[]) {
 
 const isZero = (b: Uint8Array) => b.every((x) => x === 0);
 
+/*
+ * The pure-JavaScript provider signs with a long-lived identity key, and expanding it from its seed costs
+ * about a quarter of a signature. The last few expanded signing keys are kept for the life of the process,
+ * as webCryptoPqProvider already keeps its imported key objects, under the same opaque handles. Only
+ * signing keys: one-time and ratchet KEM keys are never cached.
+ */
+const NOBLE_SIGN_KEYS = 4;
+const nobleSignKeys = new Map<string, Uint8Array>();
+function nobleSigningKey(seed: Uint8Array): Uint8Array {
+  const id = handleOf(seed);
+  let key = nobleSignKeys.get(id);
+  if (!key) {
+    key = ml_dsa65.keygen(seed).secretKey;
+    nobleSignKeys.set(id, key);
+    if (nobleSignKeys.size > NOBLE_SIGN_KEYS) {
+      const oldest = nobleSignKeys.keys().next().value as string;
+      wipe(nobleSignKeys.get(oldest));
+      nobleSignKeys.delete(oldest);
+    }
+  }
+  return key;
+}
 export const noblePqProvider: AsyncPqProvider = {
   name: "noble",
   mlKem768Encapsulate: async (pk) => ml_kem768.encapsulate(pk),
@@ -78,7 +100,7 @@ export const noblePqProvider: AsyncPqProvider = {
     return out;
   },
   mlDsa65PublicKey: async (seed) => ml_dsa65.keygen(seed).publicKey,
-  mlDsa65Sign: async (seed, msg) => ml_dsa65.sign(msg, ml_dsa65.keygen(seed).secretKey),
+  mlDsa65Sign: async (seed, msg) => ml_dsa65.sign(msg, nobleSigningKey(seed)),
   mlDsa65Verify: async (pk, msg, sig) => {
     try {
       return ml_dsa65.verify(sig, msg, pk);

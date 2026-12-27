@@ -555,9 +555,11 @@ async function signMessageAsync(self: DeviceIdentitySecrets, message: Uint8Array
     const [ed, ml] = await Promise.all([keyVault().sign(handleOfRef(self.ed25519Seed), message), keyVault().sign(handleOfRef(self.mlDsaSeed), message)]);
     return { ed25519: toB64(ed), mlDsa: toB64(ml) };
   }
-  const keys = signingKeysOf(self);
+  // The Ed25519 private key is its seed. Deriving the whole key pair here (ML-DSA key generation in
+  // JavaScript) only to read that seed back cost more than the signature on phones.
+  assertNotVault(self.ed25519Seed, self.mlDsaSeed, self.ikPriv);
   const mlDsa = await pqProvider().mlDsa65Sign(fromB64(self.mlDsaSeed), message);
-  return { ed25519: toB64(ed25519.sign(message, keys.ed25519PrivateKey)), mlDsa: toB64(mlDsa) };
+  return { ed25519: toB64(ed25519.sign(message, fromB64(self.ed25519Seed))), mlDsa: toB64(mlDsa) };
 }
 
 /**

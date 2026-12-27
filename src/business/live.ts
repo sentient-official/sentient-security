@@ -13,6 +13,8 @@
  * Retained history is a separate matter and a separate key hierarchy: see ./archive.ts. Nothing here
  * can open an archive record and nothing in the archive can open a live message.
  */
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import * as X from "../experimental/pqxdh.js";
 import * as R from "../experimental/ratchet.js";
 import { canonicalize, signHybrid, verifyHybrid } from "./core.js";
@@ -96,8 +98,10 @@ export function bindTerminalIdentity(params: { organizationId: string; keyId: st
 export function verifyTerminalIdentity(binding: TerminalIdentityBinding, organizationId: string, rosterKeys: { ed25519_public_key: string; ml_dsa_public_key: string } | null): X.PublicIdentity | null {
   if (!binding || !rosterKeys || binding.organizationId !== organizationId || binding.identity?.deviceId !== binding.keyId) return null;
   const { signature, ...fields } = binding;
-  if (!signature || !verifyHybrid(IDENTITY_BINDING_CONTEXT, fields, signature, rosterKeys).both) return null;
-  return X.verifyPublicIdentity(binding.identity) ? binding.identity : null;
+  if (!signature) return null;
+  const keys = [rosterKeys.ed25519_public_key, rosterKeys.ml_dsa_public_key];
+  const ok = verifiedOnce([IDENTITY_BINDING_CONTEXT, binding, keys], () => verifyHybrid(IDENTITY_BINDING_CONTEXT, fields, signature, rosterKeys).both && X.verifyPublicIdentity(binding.identity));
+  return ok ? binding.identity : null;
 }
 
 /*
@@ -117,9 +121,30 @@ export async function bindCustomerIdentity(params: { identity: X.PublicIdentity;
 export function verifyCustomerIdentity(binding: CustomerIdentityBinding | null | undefined, session: X.PublicIdentity | null): X.PublicIdentity | null {
   if (!binding?.identity || !binding.signature || !session) return null;
   if (binding.identity.userId !== session.userId || binding.identity.deviceId !== session.deviceId) return null;
-  if (!verifyHybrid(CUSTOMER_BINDING_CONTEXT, { identity: binding.identity }, binding.signature, session).both) return null;
-  return X.verifyPublicIdentity(binding.identity) ? binding.identity : null;
+  const keys = [session.ed25519_public_key, session.ml_dsa_public_key];
+  const ok = verifiedOnce([CUSTOMER_BINDING_CONTEXT, binding, keys], () => verifyHybrid(CUSTOMER_BINDING_CONTEXT, { identity: binding.identity }, binding.signature, session).both && X.verifyPublicIdentity(binding.identity));
+  return ok ? binding.identity : null;
 }
+
+/*
+ * A business send verifies the identity of every recipient device, and each identity carries two hybrid
+ * signatures. Verification is a pure function of public bytes, so a POSITIVE result is remembered under
+ * the hash of exactly those bytes (binding and verifying keys): any change to either is verified afresh,
+ * and whether an identity is still listed is decided by the caller from current signed sources as before.
+ * Nothing secret is stored and failures are never remembered.
+ */
+const VERIFIED_LIMIT = 256;
+const verified = new Set<string>();
+function verifiedOnce(parts: unknown, check: () => boolean): boolean {
+  const key = bytesToHex(sha256(utf8ToBytes(canonicalize(parts))));
+  if (verified.has(key)) return true;
+  if (!check()) return false;
+  verified.add(key);
+  if (verified.size > VERIFIED_LIMIT) verified.delete(verified.values().next().value as string);
+  return true;
+}
+/** Recipient devices encrypted for at the same time (bounds concurrent key claims against the server). */
+const ENCRYPT_CONCURRENCY = 6;
 
 const addressKey = (a: Address) => `${a.userId}:${a.deviceId}`;
 const sessionKey = (a: Address) => `live-session:${addressKey(a)}`;
@@ -189,7 +214,12 @@ export function createBusinessLive(deps: LiveDependencies) {
     const envelopes: LiveEnvelope[] = [];
     const failed: { to: Address; code: string }[] = [];
     const unique = new Map(recipients.filter((r) => addressKey(r) !== addressKey(me)).map((r) => [addressKey(r), r]));
-    for (const to of unique.values()) {
+    // Devices are independent (one lock and one session record each), so they are encrypted for
+    // concurrently; results are collected by position to keep the order of the recipient list.
+    const targets = [...unique.values()];
+    const results: ({ envelope: LiveEnvelope } | { code: string })[] = new Array(targets.length);
+    let next = 0;
+    const one = async (to: Address, index: number) => {
       try {
         await store.withLock(sessionKey(to), async () => {
           const identity = await expected(to);
@@ -199,19 +229,30 @@ export function createBusinessLive(deps: LiveDependencies) {
           if (active) {
             const out = await R.encryptAsync(active, inner);
             await store.putMany([saveSessions(to, identity, [out.state, ...states.slice(1)])]);
-            envelopes.push({ v: BUSINESS_LIVE_VERSION, from: me, to, kind: "ratchet", body: out.message });
+            results[index] = { envelope: { v: BUSINESS_LIVE_VERSION, from: me, to, kind: "ratchet", body: out.message } };
             return;
           }
           const bundle = await deps.claimBundle(to);
           if (!bundle) throw new BusinessLiveError("no_prekeys", "This device has not published encryption keys yet.");
           const out = await X.initiateAsync({ self, bundle, expectedResponder: identity, plaintext: inner });
           await store.putMany([saveSessions(to, identity, [out.state])]);
-          envelopes.push({ v: BUSINESS_LIVE_VERSION, from: me, to, kind: "initial", body: out.message });
+          results[index] = { envelope: { v: BUSINESS_LIVE_VERSION, from: me, to, kind: "initial", body: out.message } };
         });
       } catch (error) {
-        failed.push({ to, code: String((error as { code?: string })?.code || "error") });
+        results[index] = { code: String((error as { code?: string })?.code || "error") };
       }
-    }
+    };
+    const worker = async () => {
+      while (next < targets.length) {
+        const index = next++;
+        await one(targets[index]!, index);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(ENCRYPT_CONCURRENCY, targets.length) }, worker));
+    results.forEach((result, index) => {
+      if ("envelope" in result) envelopes.push(result.envelope);
+      else failed.push({ to: targets[index]!, code: result.code });
+    });
     if (unique.size && !envelopes.length) throw new BusinessLiveError(failed[0]?.code || "no_recipients", "The message could not be encrypted for any device.");
     await store.putMany([[contentKey(context, me), JSON.stringify(content)]]);
     return { envelopes, failed };

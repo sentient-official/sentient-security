@@ -26,7 +26,8 @@ import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { bytesToHex, concatBytes, randomBytes, utf8ToBytes } from "@noble/hashes/utils.js";
 import { base64 } from "@scure/base";
 import { signHybridWithIdentityAsync, type DeviceIdentitySecrets } from "../experimental/pqxdh.js";
-import { hybridOpen, hybridSeal, type SealedBox } from "../kem/index.js";
+import { pqProvider } from "../experimental/crypto-provider.js";
+import { hybridOpen, hybridSeal, hybridSealAsync, type SealedBox } from "../kem/index.js";
 import { canonicalBytes, canonicalize, kemKeysFromSeeds, signHybrid, verifyHybrid } from "./core.js";
 
 export const BUSINESS_ARCHIVE_VERSION = "sentient-business-archive-v1" as const;
@@ -241,11 +242,31 @@ export function sealRecord(params: { target: KeyStatement; context: RecordContex
 
 /** The same record, signed by a device identity whose signing keys may be held in the hardware key vault. */
 export async function sealRecordWithIdentity(params: { target: KeyStatement; context: RecordContext; content: unknown; self: DeviceIdentitySecrets }): Promise<ArchiveRecord> {
-  const unsigned = buildRecord(params);
+  const unsigned = await buildRecordAsync(params);
   return { ...unsigned, signature: await signHybridWithIdentityAsync(RECORD_CONTEXT, unsigned, params.self) };
 }
 
 function buildRecord(params: { target: KeyStatement; context: RecordContext; content: unknown }): Omit<ArchiveRecord, "signature"> {
+  const draft = draftRecord(params);
+  const keyBox = hybridSeal(draft.seal);
+  draft.seal.plaintext.fill(0);
+  return { ...draft.record, keyBox };
+}
+
+/** buildRecord with the public-key work on the registered native provider when it offers all of it. */
+async function buildRecordAsync(params: { target: KeyStatement; context: RecordContext; content: unknown }): Promise<Omit<ArchiveRecord, "signature">> {
+  const p = pqProvider();
+  if (!p.x25519Generate || !p.x25519 || !p.mlKem768Encapsulate) return buildRecord(params);
+  const draft = draftRecord(params);
+  try {
+    const keyBox = await hybridSealAsync({ ...draft.seal, generate: () => p.x25519Generate!(), x25519: (priv, pub) => p.x25519!(priv, pub), encapsulate: (ek) => p.mlKem768Encapsulate!(ek) });
+    return { ...draft.record, keyBox };
+  } finally {
+    draft.seal.plaintext.fill(0);
+  }
+}
+
+function draftRecord(params: { target: KeyStatement; context: RecordContext; content: unknown }) {
   const { target, context } = params;
   if (target.key.kind !== "conversation" && target.key.kind !== "department") throw fail("record_target");
   if (target.organizationId !== context.organizationId) throw fail("record_organization");
@@ -268,9 +289,10 @@ function buildRecord(params: { target: KeyStatement; context: RecordContext; con
   const nonce = randomBytes(24);
   const aad = canonicalBytes(header);
   const ciphertext = b64(xchacha20poly1305(recordKey, nonce, aad).encrypt(utf8ToBytes(canonicalize(params.content))));
-  const keyBox = hybridSeal({ plaintext: recordKey, recipient: target, header: { v: BUSINESS_ARCHIVE_VERSION, record: bytesToHex(sha256(aad)) }, kdfInfo: RECORD_CONTEXT, rand: randomBytes });
-  recordKey.fill(0);
-  return { header, nonce: b64(nonce), ciphertext, keyBox };
+  return {
+    record: { header, nonce: b64(nonce), ciphertext },
+    seal: { plaintext: recordKey, recipient: target, header: { v: BUSINESS_ARCHIVE_VERSION, record: bytesToHex(sha256(aad)) }, kdfInfo: RECORD_CONTEXT, rand: randomBytes },
+  };
 }
 
 export function recordDigest(record: ArchiveRecord): string {
