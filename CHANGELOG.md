@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Performance only: no protocol, format or verification change.
+
+- Signing with a JavaScript-held identity no longer generates the ML-DSA-65 key pair to read the Ed25519 seed.
+- The pure-JavaScript provider keeps the last four expanded ML-DSA signing keys in memory for the life of the process.
+- Business live messaging remembers a verified recipient identity under the hash of its exact public bytes (positive results only).
+- Business live messaging encrypts for up to six recipient devices concurrently; envelope order is unchanged. `claimBundle`, `expectedIdentity` and the store are now called concurrently for different devices.
+- History record sealing uses the registered native provider when it offers X25519 and ML-KEM encapsulation (`hybridSealAsync`).
+
 ## Release status (2026-12-26)
 
 `0.16.1` is the current release (GitHub tag `v0.16.1`; npm `@sentient012/security@0.16.1`), following `0.16.0`, `0.15.0` and
