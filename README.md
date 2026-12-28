@@ -58,13 +58,13 @@ This is a public implementation, not a certified or independently audited
 product. Read [THREAT_MODEL.md](THREAT_MODEL.md),
 [docs/session-protocols.md](docs/session-protocols.md),
 [docs/triple-ratchet-v1.md](docs/triple-ratchet-v1.md) and
-[formal/README.md](https://github.com/sentient012/sentient-security/blob/main/formal/README.md) (in the GitHub repository; formal artefacts are not in the npm tarball) before relying on any property.
+[formal/README.md](https://github.com/sentient-official/sentient-security/blob/main/formal/README.md) (in the GitHub repository; formal artefacts are not in the npm tarball) before relying on any property.
 
 - **No independent cryptographic or security audit** of the custom protocols
   (PQXDH-style establishment, `sentient-tr-v1`, anonymous membership, BBS/SAC
   integration, franking, the call handshake or the library as a whole) is
   claimed or included.
-- **Formal work is partial and symbolic.** [formal/pqxdh/RESULTS.md](https://github.com/sentient012/sentient-security/blob/main/formal/pqxdh/RESULTS.md)
+- **Formal work is partial and symbolic.** [formal/pqxdh/RESULTS.md](https://github.com/sentient-official/sentient-security/blob/main/formal/pqxdh/RESULTS.md)
   records ProVerif/Tamarin results under explicit restrictions; the
   last-resort-prekey branch has **no initial forward secrecy** (P8-lr was
   refuted). One-time-prekey
@@ -119,8 +119,8 @@ Some cross-repository and release-artifact suites require local consumer
 checkouts or release archives and skip with an explicit reason when those are
 absent. The formal models are not run by `npm test`: they require Tamarin,
 ProVerif and Python, and their status is described in
-[formal/README.md](https://github.com/sentient012/sentient-security/blob/main/formal/README.md).
-[TESTING.md](https://github.com/sentient012/sentient-security/blob/main/TESTING.md) explains the parity vectors and test model;
+[formal/README.md](https://github.com/sentient-official/sentient-security/blob/main/formal/README.md).
+[TESTING.md](https://github.com/sentient-official/sentient-security/blob/main/TESTING.md) explains the parity vectors and test model;
 [RESEARCHERS.md](RESEARCHERS.md) is a review map; report findings privately as
 described in [SECURITY.md](SECURITY.md).
 
@@ -129,7 +129,7 @@ described in [SECURITY.md](SECURITY.md).
 Releases are built from a tagged commit on `main` by the version-driven
 release workflow, validated against `package.json`, and published with npm
 trusted publishing (OIDC) and provenance from the protected `npm-publish`
-environment. See [RELEASING.md](https://github.com/sentient012/sentient-security/blob/main/RELEASING.md) for the gate, checksum and
+environment. See [RELEASING.md](https://github.com/sentient-official/sentient-security/blob/main/RELEASING.md) for the gate, checksum and
 verification steps. The hybrid-signed manifest tooling
 (`tools/release-manifest.mjs` and `docs/release-trust-config.json`) is separate
 from npm provenance: it requires the offline release root, which was not
@@ -143,15 +143,15 @@ available for `0.14.2` (see "Release status" above).
 - [docs/triple-ratchet-v1.md](docs/triple-ratchet-v1.md) — `sentient-tr-v1` specification and assurance status
 - [docs/ratchet-state-versioning.md](docs/ratchet-state-versioning.md), [docs/ratchet-specialist-review-brief.md](docs/ratchet-specialist-review-brief.md)
 - [docs/legacy-hybrid-v1-retirement.md](docs/legacy-hybrid-v1-retirement.md) — decrypt-only status
-- [docs/anon-membership.md](https://github.com/sentient012/sentient-security/blob/main/docs/anon-membership.md) — staged anonymous membership credentials
+- [docs/anon-membership.md](https://github.com/sentient-official/sentient-security/blob/main/docs/anon-membership.md) — staged anonymous membership credentials
 - [docs/directory-privacy.md](docs/directory-privacy.md), [docs/directory-index-keys.md](docs/directory-index-keys.md), [docs/directory-operators.md](docs/directory-operators.md)
 - [docs/witness-operators.md](docs/witness-operators.md), [docs/witness-operator-onboarding.md](docs/witness-operator-onboarding.md), [docs/backup-anchor-operators.md](docs/backup-anchor-operators.md)
 - [docs/franking-operations.md](docs/franking-operations.md), [docs/key-vault.md](docs/key-vault.md), [docs/secret-host.md](docs/secret-host.md)
-- [docs/operations/](https://github.com/sentient012/sentient-security/tree/main/docs/operations) and [docs/operators/](https://github.com/sentient012/sentient-security/tree/main/docs/operators) — role, credential, monitoring and incident templates (not deployed/verified production controls)
-- [formal/README.md](https://github.com/sentient012/sentient-security/blob/main/formal/README.md) — formal artefacts and their status
+- [docs/operations/](https://github.com/sentient-official/sentient-security/tree/main/docs/operations) and [docs/operators/](https://github.com/sentient-official/sentient-security/tree/main/docs/operators) — role, credential, monitoring and incident templates (not deployed/verified production controls)
+- [formal/README.md](https://github.com/sentient-official/sentient-security/blob/main/formal/README.md) — formal artefacts and their status
 - [CHANGELOG.md](CHANGELOG.md) — release history
 - [SECURITY.md](SECURITY.md) — reporting and supported versions
-- [TESTING.md](https://github.com/sentient012/sentient-security/blob/main/TESTING.md), [RESEARCHERS.md](RESEARCHERS.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](https://github.com/sentient012/sentient-security/blob/main/CONTRIBUTING.md), [RELEASING.md](https://github.com/sentient012/sentient-security/blob/main/RELEASING.md)
+- [TESTING.md](https://github.com/sentient-official/sentient-security/blob/main/TESTING.md), [RESEARCHERS.md](RESEARCHERS.md), [ROADMAP.md](ROADMAP.md), [CONTRIBUTING.md](https://github.com/sentient-official/sentient-security/blob/main/CONTRIBUTING.md), [RELEASING.md](https://github.com/sentient-official/sentient-security/blob/main/RELEASING.md)
 
 ## License
 

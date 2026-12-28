@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
         continue-on-error: true
         with:
-          repository: sentient012/sentient-app
+          repository: sentient-official/sentient-app
           path: sentient-app
           ssh-key: ${{ secrets.SENTIENT_APP_DEPLOY_KEY }}
           persist-credentials: false
@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@v4
         continue-on-error: true
         with:
-          repository: sentient012/sentient-website
+          repository: sentient-official/sentient-website
           path: sentient-website
           ssh-key: ${{ secrets.SENTIENT_WEBSITE_DEPLOY_KEY }}
           persist-credentials: false

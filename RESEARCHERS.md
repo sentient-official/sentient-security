@@ -59,7 +59,7 @@ valuable too.
 ## Getting started
 
 ```sh
-git clone https://github.com/sentient012/sentient-security
+git clone https://github.com/sentient-official/sentient-security
 cd sentient-security
 npm ci
 npm test

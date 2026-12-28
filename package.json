@@ -6,11 +6,11 @@
   "author": "Sentient",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sentient012/sentient-security.git"
+    "url": "git+https://github.com/sentient-official/sentient-security.git"
   },
-  "homepage": "https://github.com/sentient012/sentient-security#readme",
+  "homepage": "https://github.com/sentient-official/sentient-security#readme",
   "bugs": {
-    "url": "https://github.com/sentient012/sentient-security/security/advisories/new"
+    "url": "https://github.com/sentient-official/sentient-security/security/advisories/new"
   },
   "type": "module",
   "sideEffects": false,

@@ -107,8 +107,8 @@ they are not a proof of a protocol.
 The formal artefacts are in `formal/` and are **not executed by `npm test`**.
 They require external tools (ProVerif 2.05, Tamarin 1.12.0, Python) that are not
 dependencies of this package. The artefacts are in the GitHub repository, not in
-the npm tarball. [formal/README.md](https://github.com/sentient012/sentient-security/blob/main/formal/README.md)
-indexes them and [formal/pqxdh/RESULTS.md](https://github.com/sentient012/sentient-security/blob/main/formal/pqxdh/RESULTS.md)
+the npm tarball. [formal/README.md](https://github.com/sentient-official/sentient-security/blob/main/formal/README.md)
+indexes them and [formal/pqxdh/RESULTS.md](https://github.com/sentient-official/sentient-security/blob/main/formal/pqxdh/RESULTS.md)
 records the PQXDH results summary and restrictions. In brief:
 
 - **PQXDH** — ProVerif and Tamarin models, with results under stated

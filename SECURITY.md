@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report privately through GitHub's **private vulnerability reporting**:
-<https://github.com/sentient012/sentient-security/security/advisories/new>.
+<https://github.com/sentient-official/sentient-security/security/advisories/new>.
 Do not open a public issue for a suspected vulnerability.
 
 Include the affected subpath and version, a description, and, where possible, a
