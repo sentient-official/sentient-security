@@ -16,7 +16,8 @@ Thank you for reviewing or improving this code.
   secret inventories. Operational documents in `docs/operations/` are
   templates that name references, never values.
 - Do not submit code copied or translated from GPL/AGPL-licensed projects
-  (including libsignal). This project is Apache-2.0. Vendored third-party code
+  (including libsignal). This project is source-available under SSAL-1.0. Vendored third-party code
   needs its upstream source, checksums, license text and changes recorded in
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [NOTICE](NOTICE).
-- By contributing you agree that your contribution is licensed under Apache-2.0.
+- Code contributions are accepted only under terms agreed in writing with the copyright owner. Until then, please
+  report problems instead of sending code.

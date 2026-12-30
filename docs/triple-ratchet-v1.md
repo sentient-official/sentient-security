@@ -1,6 +1,6 @@
 # sentient-tr-v1 — Triple Ratchet with a rolling ML-KEM SCKA (specification, version 1)
 
-Status: implemented in `@sentient-official/security` 0.9.0 and present in the current public release 0.17.0
+Status: implemented in `@sentient-official/security` 0.9.0 and present in the current public release 0.18.0
 (`src/experimental/ratchet.ts`, `src/experimental/erasure.ts`), used for every NEW direct session (PQXDH
 capabilities announce `sentient-tr-v1`). Not proven (no computational or unabstracted whole-protocol proof).
 Not independently reviewed. Not wire-compatible with Signal.

@@ -1,7 +1,7 @@
 # Protocol specifications
 
 Byte-level descriptions of the protocols in this package (public release
-`0.17.0`). The code is authoritative. Session protocols (key agreement,
+`0.18.0`). The code is authoritative. Session protocols (key agreement,
 ratchet, device lists, group sender keys, organization rosters, call key
 bindings and key transparency) are specified in
 [docs/session-protocols.md](docs/session-protocols.md); `sentient-tr-v1` is
@@ -16,13 +16,13 @@ Notation: `||` concatenation, `b64` standard base64 with padding,
 
 ## Version applicability
 
-| Format / protocol | Protocol id or module | First public version | Status in 0.17.0 |
+| Format / protocol | Protocol id or module | First public version | Status in 0.18.0 |
 |---|---|---|---|
 | Shared encodings and hybrid signatures | `encoding`, `kem`, `sig` | 0.1–0.4 | Current |
 | Legacy direct messages | `sentient-hybrid-v1` (`hybrid-v1`) | 0.4 | **Decrypt-only; no producer** (retired for sending; see `docs/legacy-hybrid-v1-retirement.md`) |
 | Business messaging and wraps (conversation keys) | `sentient-business-*-v1` (`business/*`) | 0.5–0.7 | Reading older conversations; Sentient's production service no longer accepts new messages in this format |
-| Ratcheted business messaging | `sentient-business-live-v1` (`business/live`) | 0.17.0 | Current |
-| Organization history archive | `sentient-business-archive-v1` (`business/archive`) | 0.17.0 | In the library; not in use in Sentient's production service |
+| Ratcheted business messaging | `sentient-business-live-v1` (`business/live`) | 0.18.0 | Current |
+| Organization history archive | `sentient-business-archive-v1` (`business/archive`) | 0.18.0 | In the library; not in use in Sentient's production service |
 | Group epoch protocol | `sentient-group-*-v1` (`group/*`) | 0.6 | Compatibility for older members |
 | Calls | `sentient-call-hybrid-v1` (`call/*`) | 0.2–0.9 | Current; hosted handshake/media keys from 0.10–0.11 |
 | Recovery v2 and Android compatibility | `recovery/keys`, `recovery/keyring`, `recovery/passkey` | 0.7–0.8 | Current; legacy formats read-only for older data |

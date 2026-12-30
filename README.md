@@ -4,30 +4,14 @@ The cryptographic protocol library used by Sentient: authenticated hybrid
 (X25519 + ML-KEM-768) key agreement and ratcheting, signed device lists and
 identity verification, group sender keys, Business Terminal rosters and
 franking, authenticated post-quantum calls, key transparency, and two-key
-recovery with encrypted backups. It is published under the Apache License 2.0.
+recovery with encrypted backups. It is source-available under the Sentient Source-Available License 1.0; it is not open source.
 
 ## Release status
 
 Checked on 2026-12-29 against the tag, the npm registry and the Apple App Store.
 
-- **Current library release: `0.17.0`** (2026-12-26), tag `v0.17.0`, published to
-  npm as [`@sentient012/security@0.17.0`](https://www.npmjs.com/package/@sentient012/security)
-  under Apache-2.0, with npm provenance. The npm scope is the project's former
-  account name; the source repository is `sentient-official/sentient-security`.
-- **On `main` but not released:** performance work and protocol-input fuzzing
-  recorded under 0.17.1 in [CHANGELOG.md](CHANGELOG.md). No protocol or
-  format change.
-- **Which software uses which version.** These are different things and are
-  listed separately on purpose:
-
-| Software | Library version | State |
-|---|---|---|
-| Business Terminal and website (production) | `0.17.0` from npm | Deployed |
-| Sentient app source, version 5.2.0 | `0.17.0`, vendored artifact identical to the npm one | In source; not released |
-| Sentient app 5.1.0 on the Apple App Store | `0.15.0` | Publicly distributed |
-
-  A protection that exists only in `0.16.x` or `0.17.0` is not in an app built
-  with `0.15.0`. The Google Play listing was not checked for its version.
+- **Current library release: `0.18.0`**, tag `v0.18.0`, npm
+  [`@sentient-official/security@0.18.0`](https://www.npmjs.com/package/@sentient-official/security), under SSAL-1.0.
 - **What is public.** The protocol library, its tests, tools, specifications,
   operational templates and formal artefacts. The mobile apps, native key-vault
   and secret-host modules, the Business Terminal client, backend services and
@@ -103,8 +87,7 @@ product. Read [THREAT_MODEL.md](THREAT_MODEL.md),
 
 ## Install
 
-> **Not published under this name yet.** `@sentient-official/security` 0.17.1 is prepared in this repository but is not
-> on npm. The published package is still `@sentient012/security` 0.17.0 (Apache-2.0).
+> Installing the package does not grant a right to use it in a product or in production; see [LICENSING.md](LICENSING.md).
 
 ```sh
 npm install --save-exact @sentient-official/security
@@ -166,7 +149,9 @@ available for releases since `0.14.2` (see "Release status" above).
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE). `@digitalbazaar/bbs-signatures`
+Source-available under the [Sentient Source-Available License 1.0](LICENSE). Not open source. Reading, auditing,
+AI-assisted review and research testing are permitted; use in a product, production or redistribution needs written
+permission ([LICENSING.md](LICENSING.md)). `@digitalbazaar/bbs-signatures`
 3.1.0 is vendored in `src/third_party/bbs-signatures` under BSD-3-Clause with
 a documented RNG-shim modification; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 and [NOTICE](NOTICE).

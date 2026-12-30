@@ -1,8 +1,8 @@
 {
   "name": "@sentient-official/security",
-  "version": "0.17.1",
+  "version": "0.18.0",
   "description": "The cryptographic core of the Sentient app and Sentient Business Terminal: post-quantum (X25519 + ML-KEM-768) key agreement and ratcheting, signed device lists, identity verification, group sender keys, Business Terminal rosters, authenticated post-quantum calls, key transparency and two-key recovery, plus the formats used to interoperate with earlier Sentient releases.",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "Sentient",
   "repository": {
     "type": "git",
@@ -21,6 +21,7 @@
     "dist",
     "src",
     "LICENSE",
+    "LICENSING.md",
     "NOTICE",
     "THIRD_PARTY_NOTICES.md",
     "README.md",

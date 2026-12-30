@@ -12,7 +12,7 @@ no path that activates it by itself.
 | Verifiable encryption | `sentient-pgm-ve-v1` — `src/experimental/pgm/verifiable-encryption.ts` |
 | Frozen predecessor | `sentient-pgm-v1` — `src/experimental/anon-membership.ts` (kept for staged rollout and mixed-version handling) |
 | Tests | `test/anon-membership-v2.test.mjs` (30 cases), `test/pgm-verifiable-encryption.test.mjs` (10 cases), `test/anon-membership.test.mjs` (22 v1 cases), `test/pgm-host.test.mjs` (host ops) |
-| Licensing | Apache-2.0; Ristretto255 via `@noble/curves` (MIT). BBS (used by `session/anon-credential`, not this module) uses the vendored BSD-3-Clause `@digitalbazaar/bbs-signatures`; see `THIRD_PARTY_NOTICES.md` |
+| Licensing | SSAL-1.0; Ristretto255 via `@noble/curves` (MIT). BBS (used by `session/anon-credential`, not this module) uses the vendored BSD-3-Clause `@digitalbazaar/bbs-signatures`; see `THIRD_PARTY_NOTICES.md` |
 
 ## 1. What problem this solves
 

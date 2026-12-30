@@ -1,6 +1,6 @@
 # Directory (key-transparency index) privacy — what the operator learns, and the two-operator path
 
-## Directory privacy notes (0.8.0–0.17.0)
+## Directory privacy notes (0.8.0–0.18.0)
 * Index = VOPRF_k(account) (ristretto255, RFC 9497 suite), evaluated blindly by kt-log; the app verifies the DLEQ proof
   against the pinned public key. The account id never appears in the log or in lookups.
 * Lookups are session-less (no account token) — 0.8.0.

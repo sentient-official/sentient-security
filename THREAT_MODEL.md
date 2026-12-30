@@ -1,10 +1,8 @@
 # Threat model and known limitations
 
-This document states what each protocol in this public package (`0.17.0`) is
+This document states what each protocol in this public package (`0.18.0`) is
 designed to guarantee, what it assumes, and what it does **not** guarantee.
-Versions of the software differ: the Business Terminal and website run `0.17.0`
-in production, the app source (5.2.0, unreleased) pins `0.17.0`, and app 5.1.0
-on the Apple App Store uses `0.15.0`. Native modules and backend enforcement
+Apps built from older library versions may lack protections described here. Native modules and backend enforcement
 live outside this repository.
 If you find a property claimed here that the code does not provide, that is a
 vulnerability and we want the report (see [SECURITY.md](SECURITY.md)).
@@ -361,7 +359,7 @@ push notification delivery, TURN, the apps' platform secure storage, and the
 operational security of Sentient's infrastructure are part of Sentient's
 security but are implemented in the app, Terminal and backend codebases.
 
-## Business messaging and organization history (0.17.0)
+## Business messaging and organization history
 
 **What Sentient's production service does today:** business messages must use
 `sentient-business-live-v1` (ratchet only, enforced by the server), no history

@@ -34,10 +34,8 @@ action against good-faith research that follows these rules.
 
 | Version | Supported |
 |---|---|
-| 0.17.x | **Yes, current release (0.17.0)** |
-| 0.15.x | Security reports accepted: used by Sentient app 5.1.0 on the Apple App Store. Fixes ship in a newer release. |
-| 0.16.x | No. Upgrade to 0.17.x. |
-| 0.14.x and earlier | No. Upgrade to 0.17.x. Historical code and release notes remain available. |
+| 0.18.x | **Yes, current release (0.18.0)** |
+| Earlier | No. Upgrade to 0.18.x. |
 
 Fixes are released as a new version and are not backported to published
 versions that cannot be updated. Report issues in app binaries, backends or

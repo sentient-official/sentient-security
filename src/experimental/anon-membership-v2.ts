@@ -116,7 +116,7 @@
  *  - The reduced-hash `t`-binding situation is unchanged: the argument in Section 3 is an extraction sketch, not a
  *    reduction. Still requires independent review before activation.
  *
- * LICENSING: Apache-2.0. Dependencies are MIT (@noble/curves, @noble/hashes).
+ * LICENSING: SSAL-1.0 (see LICENSE). Dependencies are MIT (@noble/curves, @noble/hashes).
  */
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256, sha512 } from "@noble/hashes/sha2.js";

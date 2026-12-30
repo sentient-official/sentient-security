@@ -1,12 +1,10 @@
-# Sentient session protocols (library 0.17.0)
+# Sentient session protocols (library 0.18.0)
 
 These are the session protocols used between devices: one-to-one messaging,
 multi-device, groups, Business Terminal device authorization, call key bindings
 and key transparency. They are published in this package as
 `@sentient-official/security/session/*`; the Sentient app and Business Terminal import
-them at an exact version. This document describes library `0.17.0`. The Business
-Terminal and website run it in production; the app source (5.2.0, unreleased)
-pins it; app 5.1.0 on the Apple App Store uses `0.15.0`. The source lives in
+them at an exact version. This document describes library `0.18.0`. The source lives in
 `src/experimental/` and several protocol ids end in `-v0-experimental`: those
 are fixed wire identifiers kept for compatibility, not a statement about
 whether the protocols are in use.

@@ -110,7 +110,7 @@ jobs:
             const p = JSON.parse(fs.readFileSync(0, "utf8"));
             if (p.name !== "@sentient-official/security") throw new Error("unexpected package name: " + p.name);
             if (p.version !== process.env.VERSION) throw new Error("unexpected package version: " + p.version);
-            if (p.license !== "Apache-2.0") throw new Error("unexpected license: " + p.license);
+            if (p.license !== "SEE LICENSE IN LICENSE") throw new Error("unexpected license: " + p.license);
           '
           tar -tzf "$TARBALL" > release-artifacts/tarball-files.txt
           if grep -Ev '^package/' release-artifacts/tarball-files.txt >/dev/null; then

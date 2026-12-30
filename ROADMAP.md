@@ -1,6 +1,6 @@
 # Security architecture and roadmap
 
-## Available in the 0.17.0 public release
+## Available in the 0.18.0 public release
 
 | Capability | How | Module |
 |---|---|---|
