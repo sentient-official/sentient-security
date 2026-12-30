@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-Performance only: no protocol, format or verification change.
+No protocol, format or verification change.
+
+- Documentation brought up to the 0.17.0 release: version status per piece of software, business live messaging and
+  history, account-key device linking, and the call downgrade behaviour of Sentient's own clients.
+- Attacker-controlled protocol input is fuzzed, and the device list fingerprint ignores unsigned fields.
+- Repository references point at `github.com/sentient-official`.
 
 - Signing with a JavaScript-held identity no longer generates the ML-DSA-65 key pair to read the Ed25519 seed.
 - The pure-JavaScript provider keeps the last four expanded ML-DSA signing keys in memory for the life of the process.
@@ -10,12 +15,12 @@ Performance only: no protocol, format or verification change.
 - Business live messaging encrypts for up to six recipient devices concurrently; envelope order is unchanged. `claimBundle`, `expectedIdentity` and the store are now called concurrently for different devices.
 - History record sealing uses the registered native provider when it offers X25519 and ML-KEM encapsulation (`hybridSealAsync`).
 
-## Release status (2026-12-26)
+## Release status (2026-12-29)
 
-`0.16.1` is the current release (GitHub tag `v0.16.1`; npm `@sentient012/security@0.16.1`), following `0.16.0`, `0.15.0` and
-`0.14.2`, which was the first public release after `0.12.0`. Versions `0.13.0`, `0.13.1` and `0.14.0` were development milestones and were not published
-separately; their changes are included in `0.14.2` and recorded below. The npm publication carries npm provenance from
-the version-driven release workflow; no hybrid-signed release manifest or root-signed tag exists for `0.14.2` (see
+`0.17.0` is the current release (GitHub tag `v0.17.0`; npm `@sentient012/security@0.17.0`), following `0.16.1`, `0.16.0`,
+`0.15.0` and `0.14.2`. Versions `0.13.0`, `0.13.1` and `0.14.0` were development milestones and were not published
+separately; their changes are included in `0.14.2` and recorded below. npm publications carry npm provenance from the
+version-driven release workflow; no hybrid-signed release manifest or root-signed tag exists for `0.14.2` or later (see
 `docs/release-trust-transition.md`).
 
 ## 0.17.0 (2026-12-26) - ratcheted business messaging and a separately keyed history archive

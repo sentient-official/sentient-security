@@ -1,10 +1,11 @@
 # Threat model and known limitations
 
-This document states what each protocol in this public package (`0.14.2`, the
-version pinned by the Sentient 4.2.0 app source) is designed to guarantee, what
-it assumes, and what it does **not** guarantee. App binaries currently
-distributed through public stores are version 4.1.0 and use an earlier library
-version; native modules and backend enforcement live outside this repository.
+This document states what each protocol in this public package (`0.17.0`) is
+designed to guarantee, what it assumes, and what it does **not** guarantee.
+Versions of the software differ: the Business Terminal and website run `0.17.0`
+in production, the app source (5.2.0, unreleased) pins `0.17.0`, and app 5.1.0
+on the Apple App Store uses `0.15.0`. Native modules and backend enforcement
+live outside this repository.
 If you find a property claimed here that the code does not provide, that is a
 vulnerability and we want the report (see [SECURITY.md](SECURITY.md)).
 
@@ -20,8 +21,8 @@ vulnerability and we want the report (see [SECURITY.md](SECURITY.md)).
 
 ## Key directory trust
 
-Endpoints obtain other parties' public keys from Sentient's server. In Sentient
-4.2.0 they do not take those keys on trust alone:
+Endpoints obtain other parties' public keys from Sentient's server. Sentient
+4.2.0 and later do not take those keys on trust alone:
 
 - **Pinned identities** (`session/identity-verification`): the first identity
   seen for a contact's device is pinned; a different one later is a key change
@@ -57,6 +58,16 @@ currently run by Sentient, so there is no operator separation; the directory
 operator holds the VOPRF key and account-to-index mapping. See
 `docs/witness-operator-onboarding.md`, `docs/directory-privacy.md` and
 `docs/directory-operators.md`.
+
+## Adding a device
+
+An account's two 20-digit keys are enough to add a device: the app signs the new
+device into the account's device list with a signing identity derived from those
+keys (`session/device-list`, `accountAuthorityIdentity`). No approval from a
+device already in use is required. Anyone who holds both keys can do the same.
+The library also provides an approval planner (`planOwnDeviceList`,
+`deviceApprovalCode`); the Sentient app currently has that requirement switched
+off. Contacts see the change in the signed list and in the key transparency log.
 
 ## Session protocols (sentient-pqxdh-v0 and sentient-tr-v1)
 
@@ -130,9 +141,8 @@ specification and claimed properties. In brief:
 
 ## sentient-hybrid-v1 (historical consumer direct messages)
 
-**Status in 0.14.2: retired for sending and strictly decrypt-only.** Sentient
-4.1.0 and older client builds sent this format; 0.14.2 (pinned by the Sentient
-4.2.0 source) has no public message producer and retains it only to decrypt
+**Status: retired for sending and strictly decrypt-only since 0.14.2.** Sentient
+4.1.0 and older client builds sent this format; the current library has no public message producer and retains it only to decrypt
 historical ciphertext. The public `@sentient012/security/hybrid-v1` export has
 no encrypt function; only a test-only fixture module can produce legacy
 envelopes. Once two accounts have used the session protocol, they never fall
@@ -224,7 +234,7 @@ Important properties to understand:
 
 ## Group protocols (sentient-group-sk-v0-experimental, sentient-group-*-v1)
 
-- 0.14.2 groups use per-sender ratcheting chains, each message signed
+- Groups use per-sender ratcheting chains, each message signed
   with the sender device's session identity and checked against its pinned
   identity and signed device list; chain keys travel over pairwise sessions.
   Groups with members on Sentient 4.1.0 use the epoch-based v1 protocol.
@@ -251,7 +261,7 @@ Important properties to understand:
   DTLS fingerprints and confirmed with an HMAC.
 - Fresh per-call keys give forward secrecy for call media keys, relative to
   long-term signing keys.
-- **Peer keys:** in 0.14.2 (pinned by the Sentient 4.2.0 source) each side
+- **Peer keys:** each side
   verifies the other side's call signing key against that device's pinned
   identity and signed device list (or, for a business, the organization's
   roster), in both call directions. A key that fails this check fails the
@@ -264,19 +274,21 @@ Important properties to understand:
   app's native integration is outside this repository and is not device-tested
   here; without the native hand-off the call does not enable the enhanced media
   layer (it fails closed rather than silently downgrading).
-- **Fallback:** if the peer has no registered signing key at all, the call
-  proceeds with DTLS-SRTP only and the state is reported as `unsupported` or
-  `standard_encrypted`. Clients show the negotiated state and never claim the
-  enhanced layer when it is not active.
+- **Downgrade states:** the library can report `unsupported` or
+  `standard_encrypted` when the enhanced layer is not available. The Sentient
+  app and Business Terminal do not carry media in that state: the call is ended
+  rather than continued with DTLS-SRTP alone. Another consumer of this library
+  must make the same decision itself.
 - `pq_signed_unattested_device` means the signatures verified, but the peer's
   key was registered without platform attestation.
 
 ## Recovery
 
-- **Recovery v2** (`recovery/keys`, 0.14.2; pinned by the Sentient 4.2.0 source): two 20-digit recovery keys
+- **Recovery v2** (`recovery/keys`): two 20-digit recovery keys
   (about 133 bits together). The server stores only a hash of a token derived
   from both keys; the backup key is wrapped under a key derived from both and
-  bound to the account. A new device still needs approval. Encrypted backups of
+  bound to the account. Holding both keys is sufficient to sign in and add a
+  device (see "Adding a device"). Encrypted backups of
   message history can be opened by whoever holds both recovery keys; that is the
   trade-off for being able to restore history on a new phone.
 - **Android formats (compatibility)**: the v2 recovery object combines a server
@@ -310,8 +322,8 @@ Important properties to understand:
   key-vault and secret-host modules, Business Terminal client, backend and
   infrastructure are outside this repository; their device/browser tests and
   deployment state are not published evidence in this package.
-- **Release trust.** The 0.14.2 npm publication has npm provenance; it has no
-  hybrid-signed release manifest because the offline release root was not
+- **Release trust.** npm publications since 0.14.2 have npm provenance and no
+  hybrid-signed release manifest, because the offline release root was not
   available. `docs/release-trust-config.json` keeps `lastSeen` at 0.12.0.
 
 ## Implementation-level caveats
@@ -335,6 +347,16 @@ operational security of Sentient's infrastructure are part of Sentient's
 security but are implemented in the app, Terminal and backend codebases.
 
 ## Business messaging and organization history (0.17.0)
+
+**What Sentient's production service does today:** business messages must use
+`sentient-business-live-v1` (ratchet only, enforced by the server), no history
+key is published and no archive record is written. A Terminal that lacks earlier
+messages asks another authorized Terminal for them, which sends them over the
+ratchet; the sharing Terminal vouches for their content, and history that no
+Terminal still holds is lost. The organization access key described above covers
+conversations in the older `sentient-business-*-v1` format only. The
+`business-archive` column below describes the library module, which is not in use.
+
 
 | Compromise | Live messages (business-live) | Organization history (business-archive) |
 |---|---|---|

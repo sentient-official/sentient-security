@@ -23,7 +23,9 @@ There is **no bug bounty** at this time, and we cannot offer payment.
 ## Safe-harbour guidelines
 
 Testing this package locally (unit tests, fuzzing, reading the code or formal
-models) is welcome and needs no permission. Do **not** test against Sentient's
+models) is welcome and needs no permission. Meaningful research and
+constructive criticism are welcome, including publishing your findings once a
+vulnerability has been reported privately and addressed. Do **not** test against Sentient's
 production service, other people's accounts or real users' data. Do not run
 load or denial-of-service tests against our infrastructure. We will not pursue
 action against good-faith research that follows these rules.
@@ -32,17 +34,15 @@ action against good-faith research that follows these rules.
 
 | Version | Supported |
 |---|---|
-| 0.14.x | **Yes — current public release (0.14.2; pinned by the Sentient 4.2.0 app source)** |
-| 0.12.x | No — end of support; upgrade to 0.14.x. Historical code and release notes remain available. |
-| 0.1.x – 0.11.x | No — upgrade to 0.14.x. |
+| 0.17.x | **Yes, current release (0.17.0)** |
+| 0.15.x | Security reports accepted: used by Sentient app 5.1.0 on the Apple App Store. Fixes ship in a newer release. |
+| 0.16.x | No. Upgrade to 0.17.x. |
+| 0.14.x and earlier | No. Upgrade to 0.17.x. Historical code and release notes remain available. |
 
-The Sentient app currently distributed through public app stores is version
-4.1.0, which uses an earlier library version; the 4.2.0 app source pins
-`0.14.2`. Fixes to this repository are released as a new 0.14.x patch (or a new
-minor/major release when behaviour or wire identifiers change) and are not
-backported to published versions that cannot be updated. Report issues in app
-binaries, backends or infrastructure privately through the same channel even
-though they are outside this repository's scope.
+Fixes are released as a new version and are not backported to published
+versions that cannot be updated. Report issues in app binaries, backends or
+infrastructure privately through the same channel even though they are outside
+this repository's scope.
 
 ## Scope
 

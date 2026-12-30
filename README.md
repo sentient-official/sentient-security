@@ -8,42 +8,50 @@ recovery with encrypted backups. It is published under the Apache License 2.0.
 
 ## Release status
 
-- **Current public release: `0.14.2`** (2026-12-15), tag `v0.14.2` on `main`,
-  published to npm as [`@sentient012/security@0.14.2`](https://www.npmjs.com/package/@sentient012/security)
-  with **npm provenance** from this repository's version-driven release
-  workflow. It is the first public release after `0.12.0`; `0.13.0`, `0.13.1`
-  and `0.14.0` were development milestones and were not published separately.
-- **Relationship to the Sentient apps.** The Sentient app 4.2.0 source pins
-  this package at an exact version and imports it directly from its vendored
-  artifact. The app currently distributed through the public app stores is
-  version 4.1.0, which uses an earlier library version; `0.14.2` reaches users
-  with the next app release. Installing the npm package yourself does not
-  modify anyone's Sentient app.
-- **What is public.** This repository contains the protocol library, its
-  tests, tools, specifications, operational templates and formal artefacts.
-  The mobile apps, native key-vault and secret-host modules, the Business
-  Terminal client, backend services and Sentient's infrastructure are not part
-  of this repository.
-- **Release signing.** `0.14.2` has npm provenance but **no hybrid-signed
-  release manifest**: the `sentient-release-2` private root material was not
-  available when this release was prepared. `docs/release-trust-config.json`
-  therefore keeps `lastSeen` at `0.12.0`, and `0.14.2` must not be described as
-  manifest-signed. See [docs/release-trust-transition.md](docs/release-trust-transition.md)
-  and [docs/release-custody-policy.md](docs/release-custody-policy.md).
+Checked on 2026-12-29 against the tag, the npm registry and the Apple App Store.
+
+- **Current library release: `0.17.0`** (2026-12-26), tag `v0.17.0`, published to
+  npm as [`@sentient012/security@0.17.0`](https://www.npmjs.com/package/@sentient012/security)
+  under Apache-2.0, with npm provenance. The npm scope is the project's former
+  account name; the source repository is `sentient-official/sentient-security`.
+- **On `main` but not released:** performance work and protocol-input fuzzing
+  recorded under "Unreleased" in [CHANGELOG.md](CHANGELOG.md). No protocol or
+  format change.
+- **Which software uses which version.** These are different things and are
+  listed separately on purpose:
+
+| Software | Library version | State |
+|---|---|---|
+| Business Terminal and website (production) | `0.17.0` from npm | Deployed |
+| Sentient app source, version 5.2.0 | `0.17.0`, vendored artifact identical to the npm one | In source; not released |
+| Sentient app 5.1.0 on the Apple App Store | `0.15.0` | Publicly distributed |
+
+  A protection that exists only in `0.16.x` or `0.17.0` is not in an app built
+  with `0.15.0`. The Google Play listing was not checked for its version.
+- **What is public.** The protocol library, its tests, tools, specifications,
+  operational templates and formal artefacts. The mobile apps, native key-vault
+  and secret-host modules, the Business Terminal client, backend services and
+  Sentient's infrastructure are not part of this repository.
+- **Release signing.** Releases since `0.14.2` have npm provenance but **no
+  hybrid-signed release manifest**; `docs/release-trust-config.json` keeps
+  `lastSeen` at `0.12.0`. None of them may be described as manifest-signed. See
+  [docs/release-trust-transition.md](docs/release-trust-transition.md) and
+  [docs/release-custody-policy.md](docs/release-custody-policy.md).
 
 ## What the package provides
 
 | Area | Modules | Scope and qualifications |
 |---|---|---|
+| Ratcheted business messaging and history | `business/live`, `business/archive` | `sentient-business-live-v1` sends business messages device to device over PQXDH and `sentient-tr-v1`. Sentient's production service accepts only ratcheted business messages. `sentient-business-archive-v1` is an organization history with its own key hierarchy and **no forward secrecy**; it is in the library but not in use in Sentient's production service. |
 | Direct sessions | `session/pqxdh`, `session/ratchet`, `session/ratchet-state`, `session/negotiation` | `sentient-tr-v1`: PQXDH-style hybrid key agreement, Double Ratchet and a sparse ML-KEM-768 epoch ratchet. D-04 retention keeps the current plus two earlier post-quantum receive epochs and expires skipped message keys after 30 days (logical expiry; `sweepRatchetStates` rewrites dormant rows). `sentient-tr-v0-experimental` is retired decrypt-only. |
 | Device identity and trust | `session/identity-verification`, `session/device-list`, `session/sealed-sender` | Safety numbers, QR verification, key-change detection, signed versioned device lists, sealed delivery. First contact is trust on first use until verified; a sealed mailbox hides sender identity at delivery but not recipient, timing, size or IP address. Device enrollment and attestation live outside this package. |
 | Key transparency | `session/transparency`, `session/witness`, `session/directory-index-keys`, `session/oblivious-directory` | Append-only log with RFC 9162 inclusion and consistency proofs and hybrid-signed tree heads; witness quorum configuration and directory index-key lifecycle. Split-view detection needs independent witnesses/gossip and is not provided by the log alone. Sentient currently runs the log, witness, relay and gateway; no independent witness or relay is enrolled and witnessed mode is not activated. |
 | Groups and anonymous credentials | `session/group-sender-keys`, `group`, `group/keys`, `session/private-group`, `session/anon-credential` | Per-sender ratcheted group chains; `sentient-group-*-v1` epoch fallback for members on older app versions. Group names, member lists and metadata are server-readable. `session/anon-credential` uses vendored BBS over BLS12-381. Anonymous group membership (`sentient-pgm-v2`, `session/anon-membership*`) is staged, **disabled for users**, classical (not post-quantum) and not independently reviewed. |
 | Business Terminal | `business`, `business/conversation-keys`, `session/business-roster`, `session/franking` | End-to-end encrypted business conversations to an organization, hybrid-signed roster authorization, compliance access and optional attachment scanning with signed scanner configs and receipts. Business verification is a manual registry process outside this package. Franking role separation is enforced in code; the roles are not yet organizationally separated. |
-| Calls | `call`, `call/frame-web`, `call/hosted`, `call/rekey`, `session/secret-ops` | WebRTC DTLS-SRTP plus a signed hybrid post-quantum handshake and Sentient frame encryption where both sides support it; call keys are bound to device identities. If a peer has no registered signing key, the call falls back to DTLS-SRTP only and clients report the downgraded state. Protected call media key hand-off requires native integration outside this repository and fails closed without it. |
+| Calls | `call`, `call/frame-web`, `call/hosted`, `call/rekey`, `session/secret-ops` | WebRTC DTLS-SRTP plus a signed hybrid post-quantum handshake and Sentient frame encryption where both sides support it; call keys are bound to device identities. The library reports a downgraded state (`unsupported` or `standard_encrypted`) when the enhanced layer cannot be set up; the Sentient app and Business Terminal treat that as a failure and end the call rather than continue with DTLS-SRTP alone. Call media keys rotate during longer calls. Protected call media key hand-off requires native integration outside this repository and fails closed without it. |
 | Recovery and backups | `recovery/keys`, `recovery/backup-epochs`, `recovery/attestation`, `recovery/keyring`, `recovery/passkey`, `notification-preview` | Two 20-digit recovery keys; the server stores a hash of the derived check value and a wrapped backup key; message-history backups are encrypted on the device. Anyone holding both recovery keys can restore that history. Older Android keyring formats remain for compatibility; the v1 keyring can be recovered from the server share plus the user's Google backup. |
 | Secret isolation and retention | `session/secret-ops` (host bundle), `session/key-vault`, `session/retention`, `session/checkpoint-state` | Optional isolated secret host keeps long-term and derived keys behind a JavaScriptCore/JavaScriptSandbox boundary; native modules and device tests are outside this repository and are not device-verified here. `session/retention` defines retention classes; `session/checkpoint-state` supports rollback-detecting checkpoint persistence. |
-| Compatibility | `hybrid-v1`, `recovery/keyring`, `recovery/passkey` | `sentient-hybrid-v1` is **retired for sending and decrypt-only** in 0.14.2: the public surface contains no message producer; only a test-only fixture module can produce legacy envelopes. Existing ciphertext remains readable. Legacy recovery formats remain readable. |
+| Compatibility | `hybrid-v1`, `recovery/keyring`, `recovery/passkey` | `sentient-hybrid-v1` is **retired for sending and decrypt-only** since 0.14.2: the public surface contains no message producer; only a test-only fixture module can produce legacy envelopes. Existing ciphertext remains readable. Legacy recovery formats remain readable. |
 | Shared building blocks | `encoding`, `kem`, `sig`, `random`, `session/crypto-provider`, `testing` | Canonical encodings, hybrid KEM/signature helpers and a deterministic RNG used only by tests. |
 | Operator and release tools | `operations/*`, `tools/*` | Release custody/publication governance, security events, incident response, restoration and production-equivalence helpers; witness, relay, directory and operator tooling. These are libraries/tools, not a report that a deployment or operator separation exists. |
 
@@ -133,7 +141,7 @@ environment. See [RELEASING.md](https://github.com/sentient-official/sentient-se
 verification steps. The hybrid-signed manifest tooling
 (`tools/release-manifest.mjs` and `docs/release-trust-config.json`) is separate
 from npm provenance: it requires the offline release root, which was not
-available for `0.14.2` (see "Release status" above).
+available for releases since `0.14.2` (see "Release status" above).
 
 ## Documentation
 

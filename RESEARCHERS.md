@@ -2,9 +2,9 @@
 
 Thank you for considering a review. This page tells you what is here, what is
 not, and how to get started quickly. The current public release is
-`@sentient012/security` **0.14.2**; the Sentient app 4.2.0 source pins that
-artifact, while app binaries currently in public stores are 4.1.0 and use an
-earlier library version.
+`@sentient012/security` **0.17.0**. The Business Terminal and website run it in
+production and the app source (5.2.0, unreleased) pins it; app 5.1.0 on the
+Apple App Store uses `0.15.0`.
 
 ## What you can review
 
@@ -22,6 +22,7 @@ backend or infrastructure.
 | Groups | `src/experimental/group-sender-keys.ts`, `src/group/*`, `session/private-group` | What can a removed member still do? Can a hand-off or message be attributed to someone else? What do group names, membership and metadata reveal? |
 | Anonymous credentials and membership | `src/experimental/anon-credential.ts`, `anon-membership-v2.ts`, `anon-membership.ts`, `src/third_party/bbs-signatures/`, `docs/anon-membership.md` | Is the mapping from the PGM papers to code faithful? What are the limits of removal without a set-non-membership proof? **PGM is staged and disabled, classical (not post-quantum), and not independently reviewed.** |
 | Business messaging, rosters, franking and scanner receipts | `src/business/*`, `src/experimental/business-roster.ts`, `franking.ts`, `PROTOCOLS.md` | Can a wrap or message be replayed or re-targeted? Can the server get a key to an unapproved device? Are issuer/opener/stamper roles separated? What does compliance access or attachment scanning expose? |
+| Ratcheted business messaging and history | `src/business/live.ts`, `archive.ts`, `PROTOCOLS.md` | Can an envelope be moved to another conversation or device? Can the server substitute a recipient identity? What can a holder of a history key or recovery code read? |
 | Calls | `src/call/handshake.ts`, `frame-web.js`, `hosted.ts`, `rekey.ts`, `src/experimental/secret-ops.ts` | Is the transcript complete (DTLS binding, roles, nonces)? Can the handshake be downgraded or replayed? What happens when the enhanced layer or native media key hand-off is unavailable? |
 | Key transparency, witness and directory | `src/experimental/transparency.ts`, `witness.ts`, `oblivious-directory.ts`, `directory-index-keys.ts` | Are inclusion/consistency checks complete? What can a malicious log, split view, or the single directory operator still do? Are witness quorum and directory index-key rotation actually activated? |
 | Secret isolation, vault and retention | `src/experimental/secret-ops.ts`, `key-vault.ts`, `retention.ts`, `checkpoint-state.ts`, `docs/secret-host.md`, `docs/key-vault.md` | Does the host boundary keep secrets from the app realm? Are rollback and retention checks fail-closed? Native/device behavior is outside this repository and not verified here. |

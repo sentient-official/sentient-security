@@ -8,7 +8,7 @@ npm run verify:pack      # builds the npm tarball (temporary copy) and checks it
 npm run test:packed      # builds+packages in a temp copy, installs the tarball into a temp project, runs the suite against it
 ```
 
-The 0.14.2 suite contains 91 `test/*.test.mjs` files. They cover the package
+The suite on `main` contains 97 `test/*.test.mjs` files. They cover the package
 build and export map, cryptographic test vectors, negative and adversarial
 cases, legacy parity and legacy-ciphertext retirement, session protocols,
 ratchet retention/state versioning/sweep, secret-host conformance, franking role

@@ -1,6 +1,6 @@
 # Opaque private-key handles (session/key-vault) — design, limits, device test plan
 
-Status: library API present since 0.9.0 and in public release 0.14.2 (`src/experimental/key-vault.ts`, vault paths in
+Status: library API present since 0.9.0 and in public release 0.17.0 (`src/experimental/key-vault.ts`, vault paths in
 `pqxdh.ts`, `sealed-sender.ts`, `device-list.ts`, `call/handshake.ts`); app native module
 `modules/sentient-key-vault` (Kotlin + Swift) and `lib/key-vault.ts` live in the app repository.
 Native code is written and integrated there but is **NOT compiled or device-tested in this repository**, and device

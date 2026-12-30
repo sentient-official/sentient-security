@@ -1,6 +1,6 @@
 # Directory index (VOPRF lookup) key lifecycle — `sentient-kt-index-keys-v1`
 
-Status: implemented in package 0.13.0+ and present in public release 0.14.2. A production key ceremony, deployment
+Status: implemented in package 0.13.0+ and present in public release 0.17.0. A production key ceremony, deployment
 and verification are **not** established by this repository; the operator's signed documents and secret keys are
 operational assets and are never shipped here. The directory is currently operated by Sentient, which also holds the
 VOPRF key and account-to-index mapping (see `docs/directory-privacy.md`).

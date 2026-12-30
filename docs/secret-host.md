@@ -1,6 +1,6 @@
 # Isolated secret host (session/secret-ops) — design, coverage, limits, device test plan
 
-Status: available in public release 0.14.2 (introduced in 0.10.0; call-media isolation added in 0.11.0):
+Status: available in public release 0.17.0 (introduced in 0.10.0; call-media isolation added in 0.11.0):
 `src/experimental/secret-ops.ts`, host bundle `dist/host/sentient-secret-host.js` built by
 `tools/build-host-bundle.mjs`; app `modules/sentient-key-vault` (Swift JavaScriptCore host, Kotlin JavaScriptSandbox
 host), `lib/e2ee-session/secret-host.ts`, engine integration in `lib/e2ee-session/engine.ts`. Native code is written

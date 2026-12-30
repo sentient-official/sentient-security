@@ -50,6 +50,7 @@ material is available under the custody policy in
 [docs/release-custody-policy.md](docs/release-custody-policy.md); it is never
 stored in this repository or CI.
 
+- Every release since 0.14.2, including 0.17.0, has npm provenance only.
 - **0.14.2 (2026-12-15):** published with npm provenance from `v0.14.2` and
   **without a hybrid-signed manifest** and with an annotated (not
   root-signed) tag, because the `sentient-release-2` private material was not

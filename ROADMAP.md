@@ -1,6 +1,6 @@
 # Security architecture and roadmap
 
-## Available in the 0.14.2 public release
+## Available in the 0.17.0 public release
 
 | Capability | How | Module |
 |---|---|---|
@@ -9,9 +9,10 @@
 | Bounded key retention | Current plus two earlier PQ receive epochs; skipped keys expire after 30 days (logical expiry and maintenance sweep) | `session/ratchet`, `session/ratchet-state` |
 | Cryptographic sender authentication (1:1) | Identity DH, hybrid-signed initial message, ratchet AEAD | `session/pqxdh`, `session/ratchet` |
 | Identity verification and key-change detection | Pinned identities, safety numbers, QR verification | `session/identity-verification` |
-| Secure multi-device | Signed, versioned device lists; new-device approval is app/backend work outside this package | `session/device-list` |
+| Secure multi-device | Signed, versioned device lists; account-key device linking (0.16.1); an optional approval planner (0.16.0), which the Sentient app does not currently require | `session/device-list` |
 | Replay and downgrade protection | Signed capabilities, per-account upgrade pins, sealed delivery | `session/negotiation`, `session/sealed-sender` |
 | Out-of-order and offline delivery | Bounded skipped keys, bounded post-quantum epoch window | `session/ratchet` |
+| Ratcheted business messaging | Device-to-device over PQXDH and the Triple Ratchet; separately keyed organization history available in the library and not in use | `business/live`, `business/archive` |
 | Group messaging | Per-sender ratcheting chains, signed messages; epoch-based v1 fallback for older app versions | `session/group-sender-keys`, `group`, `group/keys` |
 | Business device authorization | Signed organization rosters; compliance access; optional attachment scanning with signed receipts | `session/business-roster`, `business/*` |
 | Franking with role separation | Issuer/opener/stamper key separation and delivery-stamp verification | `session/franking` |
@@ -25,7 +26,7 @@
 New protocols always get a new protocol identifier, explicit version
 negotiation and downgrade protection. `sentient-tr-v1` is used for every new
 direct session; retired `sentient-tr-v0-experimental` states are decrypt-only.
-`sentient-hybrid-v1` has no producer in the public surface from 0.13.x/0.14.2;
+`sentient-hybrid-v1` has no producer in the public surface since 0.14.2;
 devices on older releases (including the 4.1.0 app currently in public stores)
 may still send it, and current clients can read it but never fall back to it
 after upgrade.

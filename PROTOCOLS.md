@@ -1,7 +1,7 @@
 # Protocol specifications
 
 Byte-level descriptions of the protocols in this package (public release
-`0.14.2`). The code is authoritative. Session protocols (key agreement,
+`0.17.0`). The code is authoritative. Session protocols (key agreement,
 ratchet, device lists, group sender keys, organization rosters, call key
 bindings and key transparency) are specified in
 [docs/session-protocols.md](docs/session-protocols.md); `sentient-tr-v1` is
@@ -16,11 +16,13 @@ Notation: `||` concatenation, `b64` standard base64 with padding,
 
 ## Version applicability
 
-| Format / protocol | Protocol id or module | First public version | Status in 0.14.2 |
+| Format / protocol | Protocol id or module | First public version | Status in 0.17.0 |
 |---|---|---|---|
 | Shared encodings and hybrid signatures | `encoding`, `kem`, `sig` | 0.1–0.4 | Current |
 | Legacy direct messages | `sentient-hybrid-v1` (`hybrid-v1`) | 0.4 | **Decrypt-only; no producer** (retired for sending; see `docs/legacy-hybrid-v1-retirement.md`) |
-| Business messaging and wraps | `sentient-business-*-v1` (`business/*`) | 0.5–0.7 | Current; rosters from 0.3.0, scanner config/receipts in 0.14.2 |
+| Business messaging and wraps (conversation keys) | `sentient-business-*-v1` (`business/*`) | 0.5–0.7 | Reading older conversations; Sentient's production service no longer accepts new messages in this format |
+| Ratcheted business messaging | `sentient-business-live-v1` (`business/live`) | 0.17.0 | Current |
+| Organization history archive | `sentient-business-archive-v1` (`business/archive`) | 0.17.0 | In the library; not in use in Sentient's production service |
 | Group epoch protocol | `sentient-group-*-v1` (`group/*`) | 0.6 | Compatibility for older members |
 | Calls | `sentient-call-hybrid-v1` (`call/*`) | 0.2–0.9 | Current; hosted handshake/media keys from 0.10–0.11 |
 | Recovery v2 and Android compatibility | `recovery/keys`, `recovery/keyring`, `recovery/passkey` | 0.7–0.8 | Current; legacy formats read-only for older data |
@@ -31,7 +33,8 @@ Notation: `||` concatenation, `b64` standard base64 with padding,
 | Scanner configuration and receipts | `sentient-business-attachment-scanner-config-v1`, `sentient-business-attachment-scan-receipt-v1` | 0.14.2 | Current; deployment/trust-root provisioning is operational |
 
 `0.13.0`, `0.13.1` and `0.14.0` were development milestones included in the
-`0.14.2` public release, not separately published versions.
+`0.14.2` public release, not separately published versions. `0.15.0`, `0.16.0`
+and `0.16.1` added no new wire format; see [CHANGELOG.md](CHANGELOG.md).
 
 ## Encodings
 
@@ -70,7 +73,7 @@ group wraps `sentient-group-wrap-v1:kek`.
 
 ## sentient-hybrid-v1 (historical compatibility format)
 
-From `0.13.x`/`0.14.2` this format is **retired for sending and decrypt-only**:
+From `0.14.2` this format is **retired for sending and decrypt-only**:
 the public `@sentient012/security/hybrid-v1` export contains no message
 producer (only a test-only fixture module can create legacy envelopes). Older
 clients, including Sentient 4.1.0, used it for sending; `0.14.2` only decrypts
@@ -152,7 +155,7 @@ HKDF-SHA-256(mediaBaseKey, salt = "sentient-call-hybrid-v1:ratchet-salt",
 info = 128 zero bytes). Audio keeps 1 header byte in the clear as AAD. Frame =
 header || ciphertext || tag || IV(12) || [12, keyIndex].
 
-## Recovery v2 (recovery/keys, 0.14.2; pinned by the Sentient 4.2.0 source)
+## Recovery v2 (recovery/keys)
 
 - Two recovery keys, each 20 uniformly random decimal digits: 72 random bits, redrawn when
   at or above the largest multiple of 10^20 below 2^72, then reduced mod 10^20.

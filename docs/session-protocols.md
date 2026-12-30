@@ -1,12 +1,12 @@
-# Sentient 4.2.0 session protocols (public release 0.14.2)
+# Sentient session protocols (library 0.17.0)
 
 These are the session protocols used between devices: one-to-one messaging,
 multi-device, groups, Business Terminal device authorization, call key bindings
 and key transparency. They are published in this package as
 `@sentient012/security/session/*`; the Sentient app and Business Terminal import
-them at an exact version. This document describes library `0.14.2`, which the
-Sentient 4.2.0 app source pins; app binaries currently in public stores are
-4.1.0 and use an earlier library version. The source lives in
+them at an exact version. This document describes library `0.17.0`. The Business
+Terminal and website run it in production; the app source (5.2.0, unreleased)
+pins it; app 5.1.0 on the Apple App Store uses `0.15.0`. The source lives in
 `src/experimental/` and several protocol ids end in `-v0-experimental`: those
 are fixed wire identifiers kept for compatibility, not a statement about
 whether the protocols are in use.
@@ -14,7 +14,7 @@ whether the protocols are in use.
 A library default (`EXPERIMENTAL_PROTOCOLS_ENABLED_DEFAULT = false`) means that
 nothing is switched on merely by installing the package; the consuming app
 enables the session protocols explicitly. `sentient-hybrid-v1` is **retired for
-sending and strictly decrypt-only** in 0.14.2: the public surface has no
+sending and strictly decrypt-only** since 0.14.2: the public surface has no
 producer and only reads historical ciphertext (see
 [legacy-hybrid-v1-retirement.md](legacy-hybrid-v1-retirement.md)). Older app
 builds such as Sentient 4.1.0 may still send it, and the selector never falls
@@ -237,8 +237,7 @@ The directory server can show a client a key that was never published by its own
 ## Call key bindings (`sentient-call-key-binding-v0-experimental`)
 
 Calls use `sentient-call-hybrid-v1` (see [PROTOCOLS.md](../PROTOCOLS.md)), which
-authenticates each side with a per-device call signing key. In 0.14.2 (pinned
-by the Sentient 4.2.0 source) each device's **session identity** vouches for
+authenticates each side with a per-device call signing key. Each device's **session identity** vouches for
 that key:
 
 - **Statement:** `{ v, userId, deviceId, callKeyId, ed25519_public_key, ml_dsa_public_key, issuedAt }`,
