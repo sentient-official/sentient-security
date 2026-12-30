@@ -238,8 +238,15 @@ Important properties to understand:
   with the sender device's session identity and checked against its pinned
   identity and signed device list; chain keys travel over pairwise sessions.
   Groups with members on Sentient 4.1.0 use the epoch-based v1 protocol.
-- Group names, photos, member lists, display names and membership changes are
-  server-readable and not end-to-end encrypted.
+- Private groups (`sentient-private-group-v2`, what the Sentient app creates):
+  names, pictures, member account identifiers and display names are encrypted
+  under a group key only members' devices hold, and state changes are signed by
+  pseudonymous per-group member keys. The server still sees an opaque group id,
+  how many member slots exist, their roles (including under-13 and sponsor) and
+  when changes happen, and network metadata could correlate a member key with an
+  account. A removed member keeps the group key and the state it last saw.
+- Older identified groups stored names, photos, member lists, display names and
+  membership changes server-readable.
 - Anonymous group membership (`sentient-pgm-v2`) is staged and **disabled for
   users**, classical (Ristretto255/BLS12-381, not post-quantum), and not
   independently reviewed. It is not part of active group messaging; see
