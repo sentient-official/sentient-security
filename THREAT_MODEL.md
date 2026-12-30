@@ -26,8 +26,15 @@ Endpoints obtain other parties' public keys from Sentient's server. Sentient
 
 - **Pinned identities** (`session/identity-verification`): the first identity
   seen for a contact's device is pinned; a different one later is a key change
-  that is shown to the user and refused until accepted. Users can compare
-  safety numbers or scan a QR code to verify a contact.
+  and is refused until it is proven. App releases up to 5.1.0 ask the user to
+  accept it and offer safety numbers and QR verification. From app 5.2.0 (in
+  source, not yet released) there is no manual approval: a new key is accepted
+  automatically when a signed device list that follows from the pinned one
+  names it (signed by a listed device or by the identity derived from the
+  account keys) and it is in the transparency log; otherwise it stays refused
+  until the contact's phone is scanned in person. Pairing QR codes carry a
+  digest of the shower's signed device list, checked against the directory.
+  PIN pairing performs no such check.
 - **Signed device lists** (`session/device-list`): an account's devices are
   listed in a statement signed by one of its own devices; a device the list does
   not name receives nothing and is not accepted as a sender. A list no known
@@ -46,7 +53,7 @@ Endpoints obtain other parties' public keys from Sentient's server. Sentient
   account's entries.
 
 Remaining limits: the **first** identity or roster seen is trusted on first use
-(verification by safety number closes this). The transparency log does not yet
+(an in-person QR check closes this; safety numbers in releases up to 5.1.0). The transparency log does not yet
 detect a server that keeps different, internally consistent logs for different
 clients (that needs clients comparing tree heads or an independent log monitor),
 and a device's monitoring of its own account relies on the server returning all

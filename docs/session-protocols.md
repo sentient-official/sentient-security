@@ -117,7 +117,7 @@ must serialize operations per session (`SessionMutex`).
 |---|---|
 | Network attacker, honest server | Confidentiality, integrity, sender-device authentication |
 | Server substituting prekeys | Detected (hybrid prekey signatures) |
-| Server substituting a whole identity or adding a device | Refused when it changes a pinned identity or adds a device the signed device list does not name; on first contact, the key must be in the transparency log (the owner's devices can see it); verification by safety number closes trust on first use |
+| Server substituting a whole identity or adding a device | Refused when it changes a pinned identity or adds a device the signed device list does not name; on first contact, the key must be in the transparency log (the owner's devices can see it); an out-of-band comparison (safety number, or the digest in a pairing QR code) closes trust on first use |
 | Classical: state stolen at time t | Messages before t stay secret (FS). After both parties ratchet once, new messages are secret again (PCS) |
 | Quantum, recording now | Session keys need the ML-KEM secret (SK includes SS). Each message key needs the PQ chain |
 | Quantum: state stolen at time t | PQ FS and PCS at epoch granularity (after the next completed epoch) |
@@ -144,8 +144,11 @@ A device list is signed by a device that was in the previous version, and
 versions only increase. Peers pin the list and classify each new one as
 unchanged / changed (added and removed devices) / identity reset / rejected
 (rollback, equivocation, a key changed under the same device id). Account
-recovery without any old device produces an identity reset. That reset is
-surfaced to the user, never accepted silently.
+recovery without any old device and without the account keys produces an identity
+reset. A reset is never accepted silently: communication with that account stays
+paused until it is proven out of band. A device holding the account keys signs
+itself in through the account authority entry, which peers verify like any other
+listed signer.
 
 ## 5. Groups (group-sender-keys.ts) and MLS
 

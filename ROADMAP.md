@@ -8,7 +8,7 @@
 | Forward secrecy and post-compromise security | Double Ratchet, plus sparse ML-KEM-768 epoch ratchet (inspired by SPQR, not SPQR-compatible and not the ML-KEM Braid) | `session/ratchet` |
 | Bounded key retention | Current plus two earlier PQ receive epochs; skipped keys expire after 30 days (logical expiry and maintenance sweep) | `session/ratchet`, `session/ratchet-state` |
 | Cryptographic sender authentication (1:1) | Identity DH, hybrid-signed initial message, ratchet AEAD | `session/pqxdh`, `session/ratchet` |
-| Identity verification and key-change detection | Pinned identities, safety numbers, QR verification | `session/identity-verification` |
+| Identity verification and key-change detection | Pinned identities, safety numbers and QR verification (the Sentient app moves to automatic trust with in-person QR checks in 5.2.0) | `session/identity-verification` |
 | Secure multi-device | Signed, versioned device lists; account-key device linking (0.16.1); an optional approval planner (0.16.0), which the Sentient app does not currently require | `session/device-list` |
 | Replay and downgrade protection | Signed capabilities, per-account upgrade pins, sealed delivery | `session/negotiation`, `session/sealed-sender` |
 | Out-of-order and offline delivery | Bounded skipped keys, bounded post-quantum epoch window | `session/ratchet` |
