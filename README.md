@@ -11,11 +11,11 @@ recovery with encrypted backups. It is published under the Apache License 2.0.
 Checked on 2026-12-29 against the tag, the npm registry and the Apple App Store.
 
 - **Current library release: `0.17.0`** (2026-12-26), tag `v0.17.0`, published to
-  npm as [`@sentient-official/security@0.17.0`](https://www.npmjs.com/package/@sentient-official/security)
+  npm as [`@sentient012/security@0.17.0`](https://www.npmjs.com/package/@sentient012/security)
   under Apache-2.0, with npm provenance. The npm scope is the project's former
   account name; the source repository is `sentient-official/sentient-security`.
 - **On `main` but not released:** performance work and protocol-input fuzzing
-  recorded under "Unreleased" in [CHANGELOG.md](CHANGELOG.md). No protocol or
+  recorded under 0.17.1 in [CHANGELOG.md](CHANGELOG.md). No protocol or
   format change.
 - **Which software uses which version.** These are different things and are
   listed separately on purpose:

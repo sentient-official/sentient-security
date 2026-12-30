@@ -1,8 +1,8 @@
 # Releasing
 
 Releases are version-driven and fail closed. The `release` workflow is
-triggered by a `v*` tag push on `main` or by manual dispatch for an existing
-tag. It publishes from the tagged source commit; no long-lived npm token is
+started by hand (manual dispatch) with an existing `v*` tag on `main`; pushing a
+tag does not start it. It publishes from the tagged source commit; no long-lived npm token is
 stored in the repository.
 
 1. All CI checks green on `main`: typecheck, tests, pack verification,
