@@ -234,9 +234,10 @@ Important properties to understand:
 
 ## Group protocols (sentient-group-sk-v0-experimental, sentient-group-*-v1)
 
-- Groups use per-sender ratcheting chains, each message signed
-  with the sender device's session identity and checked against its pinned
-  identity and signed device list; chain keys travel over pairwise sessions.
+- Groups use per-sender ratcheting chains; chain keys travel over pairwise
+  sessions. Current chains (sender keys v1) sign each message with a per-chain
+  ephemeral hybrid key, so a signature is not transferable proof of authorship;
+  older v0 chains signed with the sender device's session identity.
   Groups with members on Sentient 4.1.0 use the epoch-based v1 protocol.
 - Private groups (`sentient-private-group-v2`, what the Sentient app creates):
   names, pictures, member account identifiers and display names are encrypted
