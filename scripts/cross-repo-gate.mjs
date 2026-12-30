@@ -41,9 +41,17 @@ const PREVIOUS_PKG = "@sentient012/security";
 const declaredName = (root) => (JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).dependencies?.[PKG] ? PKG : PREVIOUS_PKG);
 const appName = declaredName(APP);
 const webName = declaredName(WEBSITE);
-// The archive under test: by default the copy the application actually builds from.
-const CANDIDATE = process.env.SENTIENT_CANDIDATE_TGZ
-  || path.join(APP, "vendor", `sentient-official-security-${VERSION}.tgz`);
+// The archive under test: the copy the application builds from, or, when the application installs from the registry,
+// the published archive itself.
+const VENDORED = path.join(APP, "vendor", `sentient-official-security-${VERSION}.tgz`);
+function publishedArchive() {
+  const out = mkdtempSync(path.join(tmpdir(), "sentient-published-"));
+  try {
+    execFileSync(`npm pack ${PKG}@${VERSION} --silent --pack-destination "${out}"`, { shell: true, cwd: out, stdio: "pipe" });
+  } catch { return VENDORED; } // not published: reported below as a missing archive
+  return path.join(out, `sentient-official-security-${VERSION}.tgz`);
+}
+const CANDIDATE = process.env.SENTIENT_CANDIDATE_TGZ || (existsSync(VENDORED) ? VENDORED : publishedArchive());
 
 const args = process.argv.slice(2);
 const mode = (args.find((a) => a.startsWith("--mode=")) || "--mode=published").slice("--mode=".length);
