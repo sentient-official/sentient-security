@@ -8,7 +8,7 @@ no path that activates it by itself.
 
 | | |
 | --- | --- |
-| Current protocol | `sentient-pgm-v2` — `@sentient012/security/session/anon-membership-v2` (`src/experimental/anon-membership-v2.ts`) |
+| Current protocol | `sentient-pgm-v2` — `@sentient-official/security/session/anon-membership-v2` (`src/experimental/anon-membership-v2.ts`) |
 | Verifiable encryption | `sentient-pgm-ve-v1` — `src/experimental/pgm/verifiable-encryption.ts` |
 | Frozen predecessor | `sentient-pgm-v1` — `src/experimental/anon-membership.ts` (kept for staged rollout and mixed-version handling) |
 | Tests | `test/anon-membership-v2.test.mjs` (30 cases), `test/pgm-verifiable-encryption.test.mjs` (10 cases), `test/anon-membership.test.mjs` (22 v1 cases), `test/pgm-host.test.mjs` (host ops) |

@@ -1,7 +1,7 @@
 /*
  * Sealed sender ("sentient-sealed-sender-v1"): sender-anonymous delivery with
  * authenticated, recipient-side sender identification. Published as
- * @sentient012/security/session/sealed-sender.
+ * @sentient-official/security/session/sealed-sender.
  *
  * Structure follows Signal's Sealed Sender (2018) with Sentient's hybrid
  * primitives:

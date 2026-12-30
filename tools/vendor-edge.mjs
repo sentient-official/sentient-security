@@ -52,15 +52,15 @@ writeFileSync(join(target, "deno.json"), JSON.stringify({ imports: {
   "@noble/post-quantum/": `npm:/@noble/post-quantum@${deps["@noble/post-quantum"]}/`,
   "@scure/base": `npm:@scure/base@${deps["@scure/base"]}`,
 } }, null, 2) + "\n");
-writeFileSync(join(target, "README.md"), `# @sentient012/security ${pkg.version} — vendored BUILD OUTPUT (not a separate implementation)
+writeFileSync(join(target, "README.md"), `# @sentient-official/security ${pkg.version} — vendored BUILD OUTPUT (not a separate implementation)
 
 These files are copied byte-for-byte from \`dist/\` of the authoritative library
-(\`D:\\Sentient\\sentient-security\`, packed as \`sentient012-security-${pkg.version}.tgz\`; checksums in
+(\`D:\\Sentient\\sentient-security\`, packed as \`sentient-official-security-${pkg.version}.tgz\`; checksums in
 SHA256SUMS) by \`tools/vendor-edge.mjs\`. They exist only because ${pkg.version} is not on npm yet and Edge
 Functions resolve \`npm:\` imports from the registry. Only modules without embargoed content are included
 (the tool refuses hybrid-v1).
 
 After \`npm publish\`, replace every \`../_vendor/security-${pkg.version}/...\` import with
-\`npm:@sentient012/security@${pkg.version}/...\` and delete this directory. Never edit these files.
+\`npm:@sentient-official/security@${pkg.version}/...\` and delete this directory. Never edit these files.
 `);
 console.log(`vendored ${seen.size} modules into ${relative(process.cwd(), target)}`);

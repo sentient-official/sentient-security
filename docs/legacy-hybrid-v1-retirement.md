@@ -26,11 +26,11 @@ remediable by changing this library.
 
 Verified by `test/legacy-ciphertext-retirement.test.mjs`, which fails if any of this regresses:
 
-- **No producer in the public surface.** The `@sentient012/security/hybrid-v1` export list is frozen by a test against
+- **No producer in the public surface.** The `@sentient-official/security/hybrid-v1` export list is frozen by a test against
   an explicit allowlist. It contains no `encryptEnvelope`, no `encryptPayload` and nothing else that builds a payload.
 - **One producer exists, and it is test-only.** `encryptEnvelope` / `encryptPayload` live in
   `src/testing/hybrid-v1-fixtures.ts` and are reachable only as `legacyEncryptEnvelopeForTests` /
-  `legacyEncryptPayloadForTests` from `@sentient012/security/testing`, alongside the `TEST_ONLY` marker. A build-output
+  `legacyEncryptPayloadForTests` from `@sentient-official/security/testing`, alongside the `TEST_ONLY` marker. A build-output
   scan asserts that no other compiled file defines a producer.
 - **`sealAttachment` / `openAttachment` are not a message producer.** They seal attachment *bytes* under a caller-supplied
   32-byte key and return `ciphertext || tag`. They build no envelope, name no recipient and are not a hybrid-v1 message

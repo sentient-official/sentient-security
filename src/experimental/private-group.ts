@@ -1,5 +1,5 @@
 /*
- * Private groups ("sentient-private-group-v2"). Published as @sentient012/security/session/private-group.
+ * Private groups ("sentient-private-group-v2"). Published as @sentient-official/security/session/private-group.
  *
  * Goal: the server stores and authorizes groups WITHOUT a readable roster. It never learns which
  * accounts are in a group, the group's name or picture, or who changed what.

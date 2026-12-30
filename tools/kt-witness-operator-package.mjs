@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Independently deployable witness package (B4 / SMAX-002): one operator, one directory.
 //
-//   node node_modules/@sentient012/security/tools/kt-witness-operator-package.mjs <outDir> <witnessId>
+//   node node_modules/@sentient-official/security/tools/kt-witness-operator-package.mjs <outDir> <witnessId>
 //        --log <log URL> --log-key <log public key JSON> [--port 8787] [--interval 60]
 //   node .../kt-witness-operator-package.mjs verify <outDir>
 //
@@ -131,7 +131,7 @@ process.exitCode = await main().catch(() => 1);
 const README = (o) => `# Sentient witness operator package — ${o.witnessId}
 
 This directory is a complete, executable witness deployment for ONE operator. It runs the witness tool from the
-installed \`@sentient012/security\` package (${o.tool}), so the signing, consistency and refusal behaviour is the
+installed \`@sentient-official/security\` package (${o.tool}), so the signing, consistency and refusal behaviour is the
 behaviour that was reviewed and tested. Do not patch witness logic here; upgrade the package instead.
 
 ## What is here
@@ -174,7 +174,7 @@ behaviour that was reviewed and tested. Do not patch witness logic here; upgrade
   the service until it is preserved.
 - **Backup**: back up \`state/witness.seed\` offline and \`state/checkpoint.json\` with it. Restoring an OLDER checkpoint
   than the newest cosignature this witness issued is a rollback by this operator, which clients detect.
-- **Upgrade**: upgrade \`@sentient012/security\` and restart. The state directory is forward-compatible; never downgrade
+- **Upgrade**: upgrade \`@sentient-official/security\` and restart. The state directory is forward-compatible; never downgrade
   the package under an existing state directory.
 
 ## Independence

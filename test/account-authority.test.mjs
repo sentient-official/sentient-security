@@ -1,8 +1,8 @@
 // 0.16.1: the account signing identity derived from the account keys, and signed-history verification.
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as D from "@sentient012/security/session/device-list";
-import * as X from "@sentient012/security/session/pqxdh";
+import * as D from "@sentient-official/security/session/device-list";
+import * as X from "@sentient-official/security/session/pqxdh";
 
 const keys = ["12345678901234567890", "09876543210987654321"];
 const authority = (generation = 1, k = keys) => D.accountAuthorityIdentity({ keys: k, userId: "u", generation });

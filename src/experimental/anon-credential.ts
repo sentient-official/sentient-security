@@ -1,6 +1,6 @@
 /*
  * Holder-bound anonymous credentials ("sentient-sac-v1"). Published as
- * @sentient012/security/session/anon-credential. Replaces the transferable VOPRF bearer tokens of
+ * @sentient-official/security/session/anon-credential. Replaces the transferable VOPRF bearer tokens of
  * session/anon-token for every policy-bearing purpose (attachments, group admission, guardian sponsorship).
  *
  * CONSTRUCTION (no new primitive). BBS signatures over BLS12-381 (draft-irtf-cfrg-bbs-signatures-06,

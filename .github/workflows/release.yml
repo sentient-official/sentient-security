@@ -1,4 +1,4 @@
-# Version-driven release of @sentient012/security.
+# Version-driven release of @sentient-official/security.
 # Manual publication only: the maintainer pushes an annotated tag vX.Y.Z on main,
 # then runs this workflow with that tag. The workflow validates the tag, package
 # version, commit ancestry and changelog, installs from the locked tree, runs the
@@ -85,8 +85,8 @@ jobs:
       - name: Refuse duplicate publication
         run: |
           set -euo pipefail
-          if npm view "@sentient012/security@${VERSION}" version >/dev/null 2>&1; then
-            echo "::error::@sentient012/security@${VERSION} is already published"
+          if npm view "@sentient-official/security@${VERSION}" version >/dev/null 2>&1; then
+            echo "::error::@sentient-official/security@${VERSION} is already published"
             exit 1
           fi
 
@@ -103,12 +103,12 @@ jobs:
           set -euo pipefail
           mkdir -p release-artifacts
           npm pack --ignore-scripts --pack-destination release-artifacts >/dev/null
-          TARBALL="release-artifacts/sentient012-security-${VERSION}.tgz"
+          TARBALL="release-artifacts/sentient-official-security-${VERSION}.tgz"
           test -f "$TARBALL"
           tar -xOf "$TARBALL" package/package.json | node -e '
             const fs = require("fs");
             const p = JSON.parse(fs.readFileSync(0, "utf8"));
-            if (p.name !== "@sentient012/security") throw new Error("unexpected package name: " + p.name);
+            if (p.name !== "@sentient-official/security") throw new Error("unexpected package name: " + p.name);
             if (p.version !== process.env.VERSION) throw new Error("unexpected package version: " + p.version);
             if (p.license !== "Apache-2.0") throw new Error("unexpected license: " + p.license);
           '
@@ -137,7 +137,7 @@ jobs:
         with:
           name: release-${{ inputs.tag }}
           path: |
-            release-artifacts/sentient012-security-*.tgz
+            release-artifacts/sentient-official-security-*.tgz
             release-artifacts/SHA256SUMS
             release-artifacts/SHA512_BASE64
             release-artifacts/tarball-files.txt
@@ -148,7 +148,7 @@ jobs:
       - name: Publish verified package with npm trusted publishing
         run: |
           set -euo pipefail
-          TARBALL="release-artifacts/sentient012-security-${VERSION}.tgz"
+          TARBALL="release-artifacts/sentient-official-security-${VERSION}.tgz"
           test "$(sha256sum "$TARBALL" | awk '{print $1}')" = "$(awk '{print $1}' release-artifacts/SHA256SUMS)"
           npm publish "./$TARBALL" --provenance --access public --ignore-scripts --tag latest
 
@@ -158,14 +158,14 @@ jobs:
           # npm can take a few minutes to make a newly published version visible.
           PUBLISHED=""
           for attempt in $(seq 1 60); do
-            PUBLISHED="$(npm view "@sentient012/security@${VERSION}" version 2>/dev/null || true)"
+            PUBLISHED="$(npm view "@sentient-official/security@${VERSION}" version 2>/dev/null || true)"
             if [ "$PUBLISHED" = "$VERSION" ]; then break; fi
             echo "Waiting for npm registry propagation ($attempt/60)..."
             sleep 10
           done
           test "$PUBLISHED" = "$VERSION"
-          INTEGRITY="$(npm view "@sentient012/security@${VERSION}" dist.integrity)"
+          INTEGRITY="$(npm view "@sentient-official/security@${VERSION}" dist.integrity)"
           test "$INTEGRITY" = "$LOCAL_INTEGRITY"
-          DIST_TAG="$(npm view "@sentient012/security" dist-tags.latest)"
+          DIST_TAG="$(npm view "@sentient-official/security" dist-tags.latest)"
           test "$DIST_TAG" = "$VERSION"
-          echo "Published @sentient012/security@${VERSION} matches local sha512 integrity and latest dist-tag."
+          echo "Published @sentient-official/security@${VERSION} matches local sha512 integrity and latest dist-tag."

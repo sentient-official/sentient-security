@@ -150,7 +150,7 @@ specification and claimed properties. In brief:
 
 **Status: retired for sending and strictly decrypt-only since 0.14.2.** Sentient
 4.1.0 and older client builds sent this format; the current library has no public message producer and retains it only to decrypt
-historical ciphertext. The public `@sentient012/security/hybrid-v1` export has
+historical ciphertext. The public `@sentient-official/security/hybrid-v1` export has
 no encrypt function; only a test-only fixture module can produce legacy
 envelopes. Once two accounts have used the session protocol, they never fall
 back. See `docs/legacy-hybrid-v1-retirement.md`.
@@ -193,7 +193,7 @@ Not guaranteed:
 The statements above are the record of the protocol and are unchanged. Added now, as status rather than as
 revision: `sentient-hybrid-v1` is **retired for sending and strictly decrypt-only**.
 
-- The public `@sentient012/security/hybrid-v1` surface contains no message producer; the only producer is the
+- The public `@sentient-official/security/hybrid-v1` surface contains no message producer; the only producer is the
   test-only fixture module, and a build-output scan enforces that.
 - `selectProtocol` never returns the legacy id for a pair pinned as upgraded (it returns the ratchet, or `blocked`,
   which is a refusal and not a fallback); `classifyIncoming` reports a legacy message from such a pair as a

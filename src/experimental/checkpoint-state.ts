@@ -1,6 +1,6 @@
 /*
  * Authenticated client checkpoint state (B4 / SMAX-002, 0.13.0).
- * Published as @sentient012/security/session/checkpoint-state.
+ * Published as @sentient-official/security/session/checkpoint-state.
  *
  * WHY THIS EXISTS. `evaluateTreeHead` answers "may this head follow the last one this client accepted". It only does
  * so if the caller has the last head AND actually passes it in. Both consumers stored that head as a bare JSON blob in

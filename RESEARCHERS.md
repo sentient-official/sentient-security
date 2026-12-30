@@ -2,7 +2,7 @@
 
 Thank you for considering a review. This page tells you what is here, what is
 not, and how to get started quickly. The current public release is
-`@sentient012/security` **0.17.0**. The Business Terminal and website run it in
+`@sentient-official/security` **0.17.0**. The Business Terminal and website run it in
 production and the app source (5.2.0, unreleased) pins it; app 5.1.0 on the
 Apple App Store uses `0.15.0`.
 

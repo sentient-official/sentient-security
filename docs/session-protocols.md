@@ -3,7 +3,7 @@
 These are the session protocols used between devices: one-to-one messaging,
 multi-device, groups, Business Terminal device authorization, call key bindings
 and key transparency. They are published in this package as
-`@sentient012/security/session/*`; the Sentient app and Business Terminal import
+`@sentient-official/security/session/*`; the Sentient app and Business Terminal import
 them at an exact version. This document describes library `0.17.0`. The Business
 Terminal and website run it in production; the app source (5.2.0, unreleased)
 pins it; app 5.1.0 on the Apple App Store uses `0.15.0`. The source lives in

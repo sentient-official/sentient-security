@@ -107,7 +107,7 @@ configuration (`index_state_rollback`), incomplete migration (`index_rotation_in
 ## Client configuration transition
 
 ```js
-import { adoptDirectoryIndexKeyConfig, finalizeIndexForKey } from "@sentient012/security/session/directory-index-keys";
+import { adoptDirectoryIndexKeyConfig, finalizeIndexForKey } from "@sentient-official/security/session/directory-index-keys";
 
 // pinned = the configuration persisted last time (null on first contact); roots = the pinned offline root.
 const { config, key, changed } = adoptDirectoryIndexKeyConfig({ signed: fetched, roots, pinned, now });

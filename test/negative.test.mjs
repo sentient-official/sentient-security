@@ -9,14 +9,14 @@ import assert from "node:assert/strict";
 import { x25519 } from "@noble/curves/ed25519.js";
 import { base64 } from "@scure/base";
 
-import * as H from "@sentient012/security/hybrid-v1";
-import * as B from "@sentient012/security/business";
-import * as G from "@sentient012/security/group";
-import { createSigningDirectory } from "@sentient012/security/group/keys";
-import * as R from "@sentient012/security/random";
-import { canonicalize, canonicalizeCallV1, utf8Decode, constantTimeEqual } from "@sentient012/security/encoding";
-import * as C from "@sentient012/security/call";
-import { deterministicRandom } from "@sentient012/security/testing";
+import * as H from "@sentient-official/security/hybrid-v1";
+import * as B from "@sentient-official/security/business";
+import * as G from "@sentient-official/security/group";
+import { createSigningDirectory } from "@sentient-official/security/group/keys";
+import * as R from "@sentient-official/security/random";
+import { canonicalize, canonicalizeCallV1, utf8Decode, constantTimeEqual } from "@sentient-official/security/encoding";
+import * as C from "@sentient-official/security/call";
+import { deterministicRandom } from "@sentient-official/security/testing";
 
 const b64 = (u) => base64.encode(u);
 function flip(text, index = 5) {

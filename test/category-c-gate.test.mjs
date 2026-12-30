@@ -27,7 +27,7 @@ function cleanPair() {
     payload: {
       security: {
         commit: "a".repeat(40),
-        package: { name: "@sentient012/security", version: "0.13.0" },
+        package: { name: "@sentient-official/security", version: "0.13.0" },
         archive: { sha256: CANDIDATE_SHA, sha512: "b".repeat(128), size: 712158, members: [...MEMBERS] },
         exports: ["./package.json"],
         requiredExports: [],

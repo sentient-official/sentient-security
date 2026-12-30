@@ -1,7 +1,7 @@
 # Session-state versioning for `sentient-tr-v1`
 
-Status: implemented in `@sentient012/security` 0.13.1 (`src/experimental/ratchet-state.ts`, exported as
-`@sentient012/security/session/ratchet-state`). Not independently reviewed. This document describes a **storage**
+Status: implemented in `@sentient-official/security` 0.13.1 (`src/experimental/ratchet-state.ts`, exported as
+`@sentient-official/security/session/ratchet-state`). Not independently reviewed. This document describes a **storage**
 format; it does not describe, and must never be confused with, the wire protocol (`docs/triple-ratchet-v1.md`).
 
 ## 1. The problem this solves

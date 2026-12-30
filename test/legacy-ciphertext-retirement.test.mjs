@@ -14,10 +14,10 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-import * as hybridV1 from "@sentient012/security/hybrid-v1";
-import * as testing from "@sentient012/security/testing";
-import * as negotiation from "@sentient012/security/session/negotiation";
-import { RATCHET_PROTOCOL } from "@sentient012/security/session/ratchet";
+import * as hybridV1 from "@sentient-official/security/hybrid-v1";
+import * as testing from "@sentient-official/security/testing";
+import * as negotiation from "@sentient-official/security/session/negotiation";
+import { RATCHET_PROTOCOL } from "@sentient-official/security/session/ratchet";
 
 const root = join(import.meta.dirname, "..");
 const legacy = JSON.parse(readFileSync(join(root, "test/vectors/legacy-vectors.json"), "utf8"));
@@ -91,7 +91,7 @@ test("the attachment helpers seal BYTES, not a sentient-hybrid-v1 message", () =
 });
 
 test("only the test-only fixtures module can produce a sentient-hybrid-v1 message", () => {
-  // The two producers exist, they are reachable ONLY from @sentient012/security/testing, and their names say so.
+  // The two producers exist, they are reachable ONLY from @sentient-official/security/testing, and their names say so.
   assert.equal(typeof testing.legacyEncryptPayloadForTests, "function");
   assert.equal(typeof testing.legacyEncryptEnvelopeForTests, "function");
   assert.equal(testing.TEST_ONLY, true);

@@ -15,7 +15,7 @@
  *   - `group-sender-keys` (`sentient-group-sk-v1`): `newSenderChain`, `acceptDistribution`, `encryptGroup`,
  *     `decryptGroup` (hybrid Ed25519 + ML-DSA-65 signatures, per-sender symmetric ratchet, skipped-key deletion).
  * Both are the exact modules the application reaches through `sentient-app/lib/group/group-protocols.ts`
- * (`export * as PG from "@sentient012/security/session/private-group"`) and
+ * (`export * as PG from "@sentient-official/security/session/private-group"`) and
  * `sentient-app/lib/group/private-groups.ts` (`sendGroupMessage` -> `engine.groupEncrypt` + `PG.sealMailboxItem`).
  *
  * The application's per-epoch state-key POLICY is mirrored here exactly, because that policy is what makes history

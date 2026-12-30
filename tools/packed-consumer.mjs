@@ -150,10 +150,10 @@ try {
   cpSync(join(repo, "test", "vectors"), join(consumer, "test", "vectors"), { recursive: true });
   // negative.test.mjs reaches into dist/internal for one helper; map it to the installed package.
   mkdirSync(join(consumer, "dist", "internal"), { recursive: true });
-  writeFileSync(join(consumer, "dist", "internal", "time.js"), 'export * from "../../node_modules/@sentient012/security/dist/internal/time.js";\n');
+  writeFileSync(join(consumer, "dist", "internal", "time.js"), 'export * from "../../node_modules/@sentient-official/security/dist/internal/time.js";\n');
   // legacy-parity.test.mjs and scenarios.mjs import the test-vector helpers from dist/testing (shipped in the package).
   mkdirSync(join(consumer, "dist", "testing"), { recursive: true });
-  writeFileSync(join(consumer, "dist", "testing", "index.js"), 'export * from "../../node_modules/@sentient012/security/dist/testing/index.js";\n');
+  writeFileSync(join(consumer, "dist", "testing", "index.js"), 'export * from "../../node_modules/@sentient-official/security/dist/testing/index.js";\n');
 
   sh("node", ["--test", "test/legacy-parity.test.mjs", "test/negative.test.mjs"], consumer);
 

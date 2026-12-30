@@ -1,6 +1,6 @@
 /*
  * Anonymous authorization tokens ("sentient-anon-token-v1"). Published as
- * @sentient012/security/session/anon-token.
+ * @sentient-official/security/session/anon-token.
  *
  * Privacy Pass-style tokens (RFC 9576 architecture, issuance as in RFC 9578 type 0x0001) over the
  * RFC 9497 VOPRF ristretto255-SHA512 implementation of @noble/curves. No new primitive.

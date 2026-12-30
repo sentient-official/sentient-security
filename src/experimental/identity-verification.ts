@@ -1,5 +1,5 @@
 /*
- * Used by Sentient 4.2.0. Published as @sentient012/security/session/identity-verification since 0.2.0.
+ * Used by Sentient 4.2.0. Published as @sentient-official/security/session/identity-verification since 0.2.0.
  * Protocol id: "sentient-identity-fingerprint-v0-experimental".
  *
  * Independent key verification and key-change detection building blocks for a

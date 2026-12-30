@@ -40,9 +40,9 @@ asked for more than this, that is a finding, not a requirement.
 ## 3. Setup
 
 ```sh
-npm install @sentient012/security@<version>          # published, provenance-attested
-node node_modules/@sentient012/security/tools/kt-witness-node.mjs keygen ./state <your-witness-id>
-node node_modules/@sentient012/security/tools/kt-witness-node.mjs serve ./state \
+npm install @sentient-official/security@<version>          # published, provenance-attested
+node node_modules/@sentient-official/security/tools/kt-witness-node.mjs keygen ./state <your-witness-id>
+node node_modules/@sentient-official/security/tools/kt-witness-node.mjs serve ./state \
   --log https://<project>.supabase.co/functions/v1/kt-log \
   --log-key log-key.json --port 8787 --interval 60
 ```

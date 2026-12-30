@@ -3,7 +3,7 @@
  * I11 consumer-stage runner: execute a consumer stage against an ISOLATED install of the candidate.
  *
  * Why this exists (Part IV §12/§13, Part X §35/§37). The integrated run of 2026-12-06 executed the application, website
- * and transparency stages in each consumer's own node_modules, where `@sentient012/security` is the PUBLISHED 0.12.0,
+ * and transparency stages in each consumer's own node_modules, where `@sentient-official/security` is the PUBLISHED 0.12.0,
  * while every receipt named the 0.13.0 candidate. Sixteen application failures, all eight website failures and
  * twenty-three transparency failures were that one difference: the stage measured a package it did not claim.
  *
@@ -108,7 +108,7 @@ export function createConsumerStageRunner(deps) {
     const resolved = consumer?.resolved ?? null;
     // The receipt must name the package that ACTUALLY ran, not the one that was intended.
     const packageIdentity = resolved
-      ? `@sentient012/security@${resolved.version} tree ${String(resolved.treeSha256).slice(0, 16)}… (${resolved.exportCount} exports)`
+      ? `@sentient-official/security@${resolved.version} tree ${String(resolved.treeSha256).slice(0, 16)}… (${resolved.exportCount} exports)`
       : "the resolved package identity was not established";
 
     let status;

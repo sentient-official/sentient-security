@@ -1,6 +1,6 @@
 /*
  * Private group membership credentials, current protocol: "sentient-pgm-v2".
- * Published as @sentient012/security/session/anon-membership-v2 (experimental).
+ * Published as @sentient-official/security/session/anon-membership-v2 (experimental).
  *
  * WHAT THIS IS
  * The keyed-verification anonymous credential of Chase, Perrin and Zaverucha, "The Signal Private Group System and

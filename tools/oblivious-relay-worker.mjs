@@ -2,7 +2,7 @@
 // Deploy with GATEWAY_URL set to the directory gateway; nothing else is needed and nothing is stored or logged.
 // The operator's name and relay URL go into the signed gateway key configuration (tools/directory-operator.mjs),
 // after which Sentient can switch the policy to "relay-required". See docs/directory-operators.md.
-import { createRelay } from "@sentient012/security/session/oblivious-directory";
+import { createRelay } from "@sentient-official/security/session/oblivious-directory";
 
 const salt = crypto.getRandomValues(new Uint8Array(32));
 let relay = null;

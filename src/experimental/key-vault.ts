@@ -1,5 +1,5 @@
 /*
- * Opaque private-key handles (F-10 / PMA-09). Published as @sentient012/security/session/key-vault (0.9.0).
+ * Opaque private-key handles (F-10 / PMA-09). Published as @sentient-official/security/session/key-vault (0.9.0).
  *
  * A KeyVault generates, stores, uses and destroys private keys OUTSIDE the JavaScript heap. JavaScript only ever
  * holds a handle ("vault:<32 hex>") and public keys. The protocol modules accept a handle wherever they take a

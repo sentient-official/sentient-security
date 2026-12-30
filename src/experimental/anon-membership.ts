@@ -1,6 +1,6 @@
 /*
  * Private group membership credentials ("sentient-pgm-v1"). Published as
- * @sentient012/security/session/anon-membership (experimental).
+ * @sentient-official/security/session/anon-membership (experimental).
  *
  * WHAT THIS IS
  * An independent implementation of the keyed-verification anonymous credential (KVAC) construction of Chase, Perrin

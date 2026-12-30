@@ -1,10 +1,10 @@
 // 0.16.0: new devices are signed only after approval, and business keys rotate by age.
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as X from "@sentient012/security/session/pqxdh";
-import * as D from "@sentient012/security/session/device-list";
-import * as B from "@sentient012/security/business";
-import * as K from "@sentient012/security/business/conversation-keys";
+import * as X from "@sentient-official/security/session/pqxdh";
+import * as D from "@sentient-official/security/session/device-list";
+import * as B from "@sentient-official/security/business";
+import * as K from "@sentient-official/security/business/conversation-keys";
 
 const phone = X.newDeviceIdentity("u-1", "phone");
 const tablet = X.newDeviceIdentity("u-1", "tablet");

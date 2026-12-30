@@ -1,6 +1,6 @@
 /*
  * Rotating supplemental backup keys ("sentient-backup-epoch-v1"). Published as
- * @sentient012/security/recovery/backup-epochs.
+ * @sentient-official/security/recovery/backup-epochs.
  *
  * The long-lived backup key K_b (32 random bytes, wrapped under the two
  * recovery keys, never sent in clear) is combined with a SUPPLEMENTAL secret

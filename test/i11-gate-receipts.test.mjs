@@ -52,7 +52,7 @@ function claim({ receipts = [], expectedReceipts = [], payload = {} } = {}) {
     payload: {
       security: {
         commit: COMMITS.security,
-        package: { name: "@sentient012/security", version: "0.13.0" },
+        package: { name: "@sentient-official/security", version: "0.13.0" },
         archive: { sha256: CANDIDATE_SHA, sha512: "e".repeat(128), size: 842295, members: [...MEMBERS] },
         exports: ["./package.json"],
         requiredExports: [],
@@ -398,7 +398,7 @@ const gitInit = (dir) => {
 const makeCandidate = (dir) => {
   const staging = path.join(dir, "package");
   mkdirSync(path.join(staging, "dist", "host"), { recursive: true });
-  writeFileSync(path.join(staging, "package.json"), JSON.stringify({ name: "@sentient012/security", version: "0.13.0", main: "dist/index.js", exports: { ".": { types: "./dist/index.d.ts", default: "./dist/index.js" } } }));
+  writeFileSync(path.join(staging, "package.json"), JSON.stringify({ name: "@sentient-official/security", version: "0.13.0", main: "dist/index.js", exports: { ".": { types: "./dist/index.d.ts", default: "./dist/index.js" } } }));
   writeFileSync(path.join(staging, "dist", "index.js"), "export {};\n");
   writeFileSync(path.join(staging, "dist", "index.d.ts"), "export {};\n");
   writeFileSync(path.join(staging, "dist", "host", "sentient-secret-host.js"), "// host bundle\n");

@@ -16,7 +16,7 @@ stored in the repository.
    - checks out the tag with full history; validates tag format, that the tag
      points at the checked-out commit, that `package.json` version equals the
      tag without the `v`, and that the commit is an ancestor of `origin/main`;
-   - refuses early if `@sentient012/security@X.Y.Z` already exists on npm;
+   - refuses early if `@sentient-official/security@X.Y.Z` already exists on npm;
    - installs from the lockfile with `npm ci --ignore-scripts`, runs
      `npm run typecheck`, `npm run test:all`, and `npm run verify:pack`;
    - builds the publish artifact from that build (`npm pack --ignore-scripts`),
@@ -29,7 +29,7 @@ stored in the repository.
      `id-token: write` in the publish job);
    - verifies the registry version, dist-tag and integrity, and fails closed
      if any gate or verification fails.
-4. Verify independently after the workflow: `npm view @sentient012/security@X.Y.Z
+4. Verify independently after the workflow: `npm view @sentient-official/security@X.Y.Z
    version dist.integrity dist-tags`, `npm audit signatures` in a consumer, and
    that the provenance attestation points at the tagged commit and
    `.github/workflows/release.yml`. Download the published tarball and compare

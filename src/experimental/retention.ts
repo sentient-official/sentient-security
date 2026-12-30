@@ -1,6 +1,6 @@
 /*
  * Enforceable retention and deletion (B3 / SMAX-003, 0.13.0). Published as
- * @sentient012/security/session/retention.
+ * @sentient-official/security/session/retention.
  *
  * The independent audit's finding was that retention was DOCUMENTED (docs/operations/monitoring.md,
  * THREAT_MODEL.md) and never ENFORCED: temporary routing, notification, call-signaling, directory and

@@ -1,6 +1,6 @@
 /*
  * Deniable message franking for sealed-sender messages ("sentient-franking-v2").
- * Published as @sentient012/security/session/franking.
+ * Published as @sentient-official/security/session/franking.
  *
  * Construction: Hecate-style asymmetric message franking (R. Issa, N. Alhaddad, M. Varia,
  * "Hecate: Abuse Reporting in Secure Messengers with Sealed Sender", USENIX Security 2022),

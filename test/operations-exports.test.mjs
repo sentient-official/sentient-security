@@ -1,7 +1,7 @@
 // D3.3 (SMAX-009/012/013) — the six operational modules must be reachable through PACKAGE SUBPATHS.
 //
 // D3 compiled `src/operations/*` into `dist/operations/*` and stopped there. `package.json` exported no
-// `./operations/*` entry, so a consumer that declared `@sentient012/security` could not import the monitoring,
+// `./operations/*` entry, so a consumer that declared `@sentient-official/security` could not import the monitoring,
 // restoration, custody, governance, incident-response or production-equivalence surface by package name at all —
 // only by reaching into `node_modules/.../dist/operations/...`, which no approved consumer does. A compiled module
 // without an accessible export is not an integration.
@@ -51,7 +51,7 @@ for (const [subpath, expected] of Object.entries(OPERATIONAL_SURFACE)) {
   });
 
   test(`a consumer imports ${subpath} by package name and gets the operational surface`, async () => {
-    const specifier = `@sentient012/security/operations/${subpath.split("/").pop()}`;
+    const specifier = `@sentient-official/security/operations/${subpath.split("/").pop()}`;
     const mod = await import(specifier);
     for (const name of expected) {
       assert.ok(name in mod, `${specifier} does not export ${name}`);
@@ -89,7 +89,7 @@ test("the type declarations for every operational export exist and declare the s
 });
 
 test("restoration is verification-only: it never signs a checkpoint", async () => {
-  const { prepareCheckpointForSigning } = await import("@sentient012/security/operations/restoration");
+  const { prepareCheckpointForSigning } = await import("@sentient-official/security/operations/restoration");
   const prepared = prepareCheckpointForSigning(
     { v: "sentient-restoration-checkpoint-v1", checkpointId: "c", sequence: 1, stateDigest: "0".repeat(64), issuedAt: new Date().toISOString() },
     { ed25519Seed: new Uint8Array(32), mlDsaSeed: new Uint8Array(32) },
@@ -103,7 +103,7 @@ test("restoration is verification-only: it never signs a checkpoint", async () =
 // `default` (ESM) target; Node >= 22 can then `require()` a synchronous ESM graph. That is measured, not assumed.
 test("the CJS loader resolves every operational subpath to the installed entry", () => {
   for (const subpath of Object.keys(OPERATIONAL_SURFACE)) {
-    const resolved = require.resolve(`@sentient012/security${subpath.slice(1)}`);
+    const resolved = require.resolve(`@sentient-official/security${subpath.slice(1)}`);
     assert.match(resolved.replace(/\\/g, "/"), /dist\/operations\/[a-z-]+\.js$/);
   }
 });

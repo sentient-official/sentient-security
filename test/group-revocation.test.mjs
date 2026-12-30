@@ -16,9 +16,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { base64 } from "@scure/base";
 
-import * as G from "@sentient012/security/group";
-import { createSigningDirectory, decryptGroupRows } from "@sentient012/security/group/keys";
-import * as B from "@sentient012/security/business";
+import * as G from "@sentient-official/security/group";
+import { createSigningDirectory, decryptGroupRows } from "@sentient-official/security/group/keys";
+import * as B from "@sentient-official/security/business";
 
 const b64 = (u) => base64.encode(u);
 function member(userId, keyId) {

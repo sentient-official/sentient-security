@@ -1,6 +1,6 @@
 /*
  * Authenticated call-media rekeying with FRESH contributions ("sentient-call-rekey-v2"), published as
- * @sentient012/security/call/rekey. Replaces v1 (hash-chain K(n+1) = HKDF(K(n)): forward secrecy only).
+ * @sentient-official/security/call/rekey. Replaces v1 (hash-chain K(n+1) = HKDF(K(n)): forward secrecy only).
  *
  * Exchange (over the call's signaling channel; only the CALLER initiates, so rekeys never cross):
  *   1. caller -> callee  { step: "rekey", epoch: n+1, x: X25519 ephemeral A, ek: ML-KEM-768 encapsulation key, mac }

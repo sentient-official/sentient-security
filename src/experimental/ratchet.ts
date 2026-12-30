@@ -1,5 +1,5 @@
 /*
- * Published as @sentient012/security/session/ratchet. Protocol id: "sentient-tr-v1" (0.9.0).
+ * Published as @sentient-official/security/session/ratchet. Protocol id: "sentient-tr-v1" (0.9.0).
  * Specification: docs/triple-ratchet-v1.md (wire format, state machine, threat model, bounds, vectors).
  *
  * A Triple Ratchet (Signal, "The Double Ratchet Algorithm" revision 4, 2025-11-04, section 6; KDF_HYBRID of 7.2):

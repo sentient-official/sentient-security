@@ -35,8 +35,8 @@ const VERSION = JSON.parse(readFileSync(path.join(SECURITY, "package.json"), "ut
 const MANIFEST = path.join(SECURITY, `compatibility-${VERSION}.json`);
 // The archive under test: by default the copy the application actually builds from.
 const CANDIDATE = process.env.SENTIENT_CANDIDATE_TGZ
-  || path.join(APP, "vendor", `sentient012-security-${VERSION}.tgz`);
-const PKG = "@sentient012/security";
+  || path.join(APP, "vendor", `sentient-official-security-${VERSION}.tgz`);
+const PKG = "@sentient-official/security";
 
 const args = process.argv.slice(2);
 const mode = (args.find((a) => a.startsWith("--mode=")) || "--mode=published").slice("--mode=".length);

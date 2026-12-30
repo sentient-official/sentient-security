@@ -1,5 +1,5 @@
 /*
- * Published as @sentient012/security/session/group-sender-keys since 0.2.0.
+ * Published as @sentient-official/security/session/group-sender-keys since 0.2.0.
  * Protocol id: "sentient-group-sk-v1" (0.7.0). "sentient-group-sk-v0-experimental" is DECRYPT-ONLY
  * (history): v0 signed every message with the sender's long-term identity key, which gave any member a
  * transferable proof of authorship. v1 signs with a per-chain EPHEMERAL hybrid key (Ed25519 + ML-DSA-65)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.1 (not published)
+
+- The package is renamed to `@sentient-official/security`. No protocol label, key or wire format changes. Releases up to
+  0.17.0 stay on npm as `@sentient012/security`, under Apache-2.0.
+- Carries the changes made on main since 0.17.0 (cheaper business sending; device list fingerprint ignores unsigned
+  fields; fuzz tests).
+
 ## Unreleased
 
 No protocol, format or verification change.

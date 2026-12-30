@@ -469,7 +469,7 @@ const SECURITY = process.env.SENTIENT_SECURITY_REPO || "D:/Sentient/sentient-sec
 const APP = process.env.SENTIENT_APP_REPO || "D:/Sentient/sentient-app";
 const WEBSITE = process.env.SENTIENT_WEBSITE_REPO || "D:/Sentient/sentient-website";
 const RELEASE = process.env.SENTIENT_RELEASE_DIR || "D:/Sentient/npm-release";
-const PKG_NAME = "@sentient012/security";
+const PKG_NAME = "@sentient-official/security";
 let CANDIDATE_TGZ = process.env.SENTIENT_CANDIDATE_TGZ
   || path.join(RELEASE, "candidate-0.13.0-category-c-integration", "sentient012-security-0.13.0.tgz");
 

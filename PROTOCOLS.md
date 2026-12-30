@@ -74,7 +74,7 @@ group wraps `sentient-group-wrap-v1:kek`.
 ## sentient-hybrid-v1 (historical compatibility format)
 
 From `0.14.2` this format is **retired for sending and decrypt-only**:
-the public `@sentient012/security/hybrid-v1` export contains no message
+the public `@sentient-official/security/hybrid-v1` export contains no message
 producer (only a test-only fixture module can create legacy envelopes). Older
 clients, including Sentient 4.1.0, used it for sending; `0.14.2` only decrypts
 retained ciphertext. The format below describes the historical wire format.

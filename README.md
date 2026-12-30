@@ -1,4 +1,4 @@
-# @sentient012/security
+# @sentient-official/security
 
 The cryptographic protocol library used by Sentient: authenticated hybrid
 (X25519 + ML-KEM-768) key agreement and ratcheting, signed device lists and
@@ -11,7 +11,7 @@ recovery with encrypted backups. It is published under the Apache License 2.0.
 Checked on 2026-12-29 against the tag, the npm registry and the Apple App Store.
 
 - **Current library release: `0.17.0`** (2026-12-26), tag `v0.17.0`, published to
-  npm as [`@sentient012/security@0.17.0`](https://www.npmjs.com/package/@sentient012/security)
+  npm as [`@sentient-official/security@0.17.0`](https://www.npmjs.com/package/@sentient-official/security)
   under Apache-2.0, with npm provenance. The npm scope is the project's former
   account name; the source repository is `sentient-official/sentient-security`.
 - **On `main` but not released:** performance work and protocol-input fuzzing
@@ -103,8 +103,11 @@ product. Read [THREAT_MODEL.md](THREAT_MODEL.md),
 
 ## Install
 
+> **Not published under this name yet.** `@sentient-official/security` 0.17.1 is prepared in this repository but is not
+> on npm. The published package is still `@sentient012/security` 0.17.0 (Apache-2.0).
+
 ```sh
-npm install --save-exact @sentient012/security
+npm install --save-exact @sentient-official/security
 ```
 
 ESM only, with TypeScript declarations. Node.js 20.19 or later. Runtime

@@ -1,5 +1,5 @@
 /*
- * Oblivious directory access (F-11 / PMA-14, 0.10.0). Published as @sentient012/security/session/oblivious-directory.
+ * Oblivious directory access (F-11 / PMA-14, 0.10.0). Published as @sentient-official/security/session/oblivious-directory.
  *
  * Splits what one operator learns from a key-directory lookup:
  *   RELAY    sees the client's network address and the size/timing of opaque ciphertexts; never the query.

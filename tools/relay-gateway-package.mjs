@@ -258,7 +258,7 @@ that neither of you sees what the other sees.
 |---|---|
 | \`relay.config.json\` | Your operator id, the gateway URL, your port, your rate limit. |
 | \`relay-credential.SECRET.json\` | **Your** credential, presented to the gateway. Mode 0600. The gateway stores only its digest. |
-| \`relay-server.mjs\` | The relay, using the shipped \`createRelay\` from \`@sentient012/security\`. Do not patch localization logic here. |
+| \`relay-server.mjs\` | The relay, using the shipped \`createRelay\` from \`@sentient-official/security\`. Do not patch localization logic here. |
 | \`healthcheck.mjs\` | Counters only: forwarded, refused. No addresses, no bodies. |
 | \`relay.service\` / \`docker-compose.yml\` | Unprivileged, read-only, no capabilities. |
 

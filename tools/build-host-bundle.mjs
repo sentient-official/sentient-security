@@ -27,7 +27,7 @@ await build({
   preserveSymlinks: true,
   legalComments: "eof",
   outfile: "dist/host/sentient-secret-host.js",
-  banner: { js: "/* @sentient012/security isolated secret host (sentient-secret-ops-host-v1). Generated; do not edit. */" },
+  banner: { js: "/* @sentient-official/security isolated secret host (sentient-secret-ops-host-v1). Generated; do not edit. */" },
 });
 const code = readFileSync("dist/host/sentient-secret-host.js");
 const hash = createHash("sha256").update(code).digest("hex");

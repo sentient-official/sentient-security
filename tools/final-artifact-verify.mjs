@@ -123,7 +123,7 @@ const publishedBaseline = [
   { consumer: "sentient-app", dir: appRoot },
   { consumer: "sentient-website", dir: websiteRoot },
 ].map(({ consumer, dir }) => {
-  const declared = (readJsonIf(join(dir, "package.json"))?.dependencies || {})["@sentient012/security"] ?? null;
+  const declared = (readJsonIf(join(dir, "package.json"))?.dependencies || {})["@sentient-official/security"] ?? null;
   const resolved = readJsonIf(join(dir, "node_modules", "@sentient012", "security", "package.json"))?.version ?? null;
   const staged = resolved !== null && resolved === pkgJson.version;
   return {

@@ -1,6 +1,6 @@
 /*
  * Sentient recovery v2 ("sentient-recovery-v2"), published since 0.3.0 as
- * @sentient012/security/recovery/keys. Moved here unchanged from the Sentient
+ * @sentient-official/security/recovery/keys. Moved here unchanged from the Sentient
  * app (lib/recovery-keys.ts, 4.2.0) so there is one implementation; formats
  * are byte-identical. The website's WebCrypto copy (deletion pages) derives
  * the same authToken; test/recovery-keys.test.mjs pins vectors for both.

@@ -10,12 +10,12 @@ for one size or a rollback.
 
 ## What an operator needs
 * A machine and accounts Sentient does not control (different organization, cloud account and administrators).
-* Node.js 20.19+ and the published, provenance-attested package: `npm install @sentient012/security@<version>`.
+* Node.js 20.19+ and the published, provenance-attested package: `npm install @sentient-official/security@<version>`.
 * The log's public key (`POST {"action":"key"}` to the kt-log URL), compared out of band with Sentient's published
   value, saved as `log-key.json`.
 
 ## Steps
-1. `node node_modules/@sentient012/security/tools/kt-witness-node.mjs keygen ./state <your-witness-id>` — prints
+1. `node node_modules/@sentient-official/security/tools/kt-witness-node.mjs keygen ./state <your-witness-id>` — prints
    the public key JSON. The seed (`state/witness.seed`, mode 0600) never leaves the machine; back it up offline.
 2. Send the public key JSON to Sentient through an authenticated channel. Sentient adds it to
    `KT_EXTERNAL_WITNESSES` (kt-log) and to `KT_WITNESSES` in the apps (`lib/e2ee-session/privacy-keys.ts`) and the

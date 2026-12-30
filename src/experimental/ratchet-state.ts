@@ -1,6 +1,6 @@
 /*
  * Versioned serialization, validation and migration for ratchet session state.
- * Published as @sentient012/security/session/ratchet-state.
+ * Published as @sentient-official/security/session/ratchet-state.
  *
  * WHY THIS EXISTS
  * ---------------

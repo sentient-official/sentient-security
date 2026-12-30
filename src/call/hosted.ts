@@ -1,6 +1,6 @@
 /*
  * Hosted call handshake (0.11.0): drives `sentient-call-hybrid-v1` inside the isolated secret host.
- * Published as @sentient012/security/call/hosted.
+ * Published as @sentient-official/security/call/hosted.
  *
  * The protocol is unchanged - the host runs the SAME CallPqcHandshake implementation (call/handshake.ts), so the wire
  * messages, transcripts, signatures, KDF and key confirmation are byte-identical to a peer that runs the handshake in

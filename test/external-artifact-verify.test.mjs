@@ -250,7 +250,7 @@ test("B5 external verifier: an unexpected artifact where prohibited is refused",
 });
 
 test("B5 external verifier: a wrong package identity is refused", { skip: skipReason }, () => {
-  const file = writeExpectations(expectations({ package: { name: "@sentient012/security", version: "0.12.0" } }), "exp-package.json");
+  const file = writeExpectations(expectations({ package: { name: "@sentient-official/security", version: "0.12.0" } }), "exp-package.json");
   const r = run(["--manifest", manifestPath, "--expected", file, "--artifact-root", artifactRoot]);
   assert.equal(r.status, 1);
   assert.ok(r.receipt.summary.failedCodes.includes("package-version"), `got ${r.receipt.summary.failedCodes}`);

@@ -1,6 +1,6 @@
 /*
  * Remote-attestation support for the backup supplemental-key service (F-09 / PMA-08, 0.9.0).
- * Published as @sentient012/security/recovery/attestation.
+ * Published as @sentient-official/security/recovery/attestation.
  *
  * Today the supplemental (epoch) secrets that make old backups undecryptable after rotation are ordinary database
  * values: deleting them is not provable erasure. A TEE/HSM-backed key service can make that claim verifiable. This

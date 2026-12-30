@@ -2,7 +2,7 @@
 // Staged consumer dependency resolution (sentient-0.12.0 Task 6, Phase 7).
 //
 // The consumers (`sentient-app`, `sentient-website`) pin the PUBLISHED version in package.json, so their Node tests
-// resolve `@sentient012/security` from node_modules — which is 0.11.0 until 0.12.0 is published. Final 0.12.0
+// resolve `@sentient-official/security` from node_modules — which is 0.11.0 until 0.12.0 is published. Final 0.12.0
 // verification must not be a claim about package metadata: it has to execute the 0.12.0 implementation.
 //
 // This tool installs the staged tarball into a consumer's node_modules WITHOUT touching package.json or the lockfile
@@ -43,7 +43,7 @@ const consumer = resolve(root, value("consumer", "../sentient-app"));
 const tarball = resolve(root, value("tarball", "../npm-release/sentient012-security-0.12.0.tgz"));
 const expectedVersion = value("expect", JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version);
 const evidenceDir = resolve(root, value("evidence", "../audit-reports/evidence-0.12.0-final-internal-closure"));
-const PACKAGE = "@sentient012/security";
+const PACKAGE = "@sentient-official/security";
 /** Implementation files whose digests identify which build is executing (not just the version string). */
 const IMPLEMENTATION_FILES = ["dist/experimental/franking.js", "dist/business/core.js", "dist/host/sentient-secret-host.js", "dist/experimental/key-vault.js"];
 

@@ -2,7 +2,7 @@
 // Independent key-transparency witness and monitor for the Sentient log (PMA-06). Shipped in the npm package so an
 // operator who is NOT Sentient can run it from the published, provenance-attested code:
 //
-//   node node_modules/@sentient012/security/tools/kt-witness-node.mjs keygen <stateDir> <witnessId>
+//   node node_modules/@sentient-official/security/tools/kt-witness-node.mjs keygen <stateDir> <witnessId>
 //       Creates the witness signing seed (Ed25519 + ML-DSA-65, file mode 0600, never printed) and prints the PUBLIC
 //       key JSON that Sentient pins in its apps (KT_WITNESSES) and in kt-log (KT_EXTERNAL_WITNESSES).
 //   node .../kt-witness-node.mjs serve <stateDir> --log <kt-log URL> --log-key <log public key JSON file>

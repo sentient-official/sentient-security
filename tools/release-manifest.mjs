@@ -1,4 +1,4 @@
-// Release integrity for @sentient012/security and the projects that use it (PMA-15).
+// Release integrity for @sentient-official/security and the projects that use it (PMA-15).
 //
 //   node tools/release-manifest.mjs sbom <projectDir> <out.json>
 //       CycloneDX 1.5 SBOM from <projectDir>/package-lock.json (every installed npm package with version, license,
@@ -94,7 +94,7 @@ function sbom(projectDir) {
   for (const v of existsSync(vendorRoot) ? readdirSync(vendorRoot) : []) {
     const sums = join(vendorRoot, v, "SHA256SUMS");
     if (!existsSync(sums)) continue;
-    components.push({ type: "library", "bom-ref": `vendored:${v}`, name: `@sentient012/security (vendored ${v})`, version: v.replace(/^security-/, ""), properties: readFileSync(sums, "utf8").trim().split("\n").map((l) => ({ name: "sentient:file-sha256", value: l })) });
+    components.push({ type: "library", "bom-ref": `vendored:${v}`, name: `@sentient-official/security (vendored ${v})`, version: v.replace(/^security-/, ""), properties: readFileSync(sums, "utf8").trim().split("\n").map((l) => ({ name: "sentient:file-sha256", value: l })) });
   }
   return { bomFormat: "CycloneDX", specVersion: "1.5", serialNumber: `urn:uuid:${crypto.randomUUID()}`, version: 1,
     metadata: { timestamp: new Date().toISOString(), tools: [{ vendor: "Sentient", name: "release-manifest.mjs", version: json(join(LIB, "package.json")).version }],
@@ -131,7 +131,7 @@ function manifest(tarball, consumers) {
       },
       securityVendor: treeHash(join(d, "supabase", "functions", "_vendor", `security-${pkg.version}`)),
       mobileVersion: existsSync(join(d, "app.json")) ? ((a) => ({ version: a.expo?.version ?? null, iosBuildNumber: a.expo?.ios?.buildNumber ?? null, androidVersionCode: a.expo?.android?.versionCode ?? null }))(json(join(d, "app.json"))) : null,
-      dependency: json(join(d, "package.json")).dependencies?.["@sentient012/security"] ?? null,
+      dependency: json(join(d, "package.json")).dependencies?.["@sentient-official/security"] ?? null,
       migrations: walk(join(d, "supabase", "migrations"), (f) => f.endsWith(".sql")).map((f) => ({ file: f, sha256: sha("sha256", readFileSync(join(d, "supabase", "migrations", f))) })),
       edgeFunctions: walk(join(d, "supabase", "functions"), (f) => /\.(ts|js|json)$/.test(f) && !/deno\.lock$/.test(f) && !/[\\/]_vendor[\\/]/.test(f)).map((f) => ({ file: f, sha256: sha("sha256", readFileSync(join(d, "supabase", "functions", f))) })),
     });
@@ -193,9 +193,9 @@ function check(tarball, consumers) {
     }
     for (const [name, d] of Object.entries(consumers)) {
       if (!d) continue;
-      const dep = json(join(d, "package.json")).dependencies?.["@sentient012/security"];
+      const dep = json(join(d, "package.json")).dependencies?.["@sentient-official/security"];
       if (dep !== pkg.version) problems.push(`${name}: package.json pins ${dep}, release is ${pkg.version}`);
-      const entry = json(join(d, "package-lock.json")).packages?.["node_modules/@sentient012/security"];
+      const entry = json(join(d, "package-lock.json")).packages?.["node_modules/@sentient-official/security"];
       if (entry?.version !== pkg.version) problems.push(`${name}: lockfile has ${entry?.version}`);
       if (entry?.integrity !== integrity) problems.push(`${name}: lockfile integrity ${entry?.integrity} != tarball ${integrity}`);
       const installed = join(d, "node_modules", "@sentient012", "security", "package.json");

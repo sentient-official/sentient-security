@@ -1,4 +1,4 @@
-// Release trust policy for @sentient012/security (SMAX-013).
+// Release trust policy for @sentient-official/security (SMAX-013).
 //
 // `tools/release-manifest.mjs verify` answers one question: "does this manifest carry a valid hybrid signature by THIS
 // public key?" That is necessary and not sufficient. It cannot express the things a consumer actually needs to decide:

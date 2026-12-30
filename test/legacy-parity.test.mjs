@@ -10,16 +10,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import * as hybridV1 from "@sentient012/security/hybrid-v1";
-import * as business from "@sentient012/security/business";
-import * as group from "@sentient012/security/group";
-import * as keyring from "@sentient012/security/recovery/keyring";
-import * as recovery from "@sentient012/security/recovery";
-import * as passkey from "@sentient012/security/recovery/passkey";
-import * as preview from "@sentient012/security/notification-preview";
-import * as call from "@sentient012/security/call";
-import * as frame from "@sentient012/security/call/frame-web";
-import { deterministicRandom } from "@sentient012/security/testing";
+import * as hybridV1 from "@sentient-official/security/hybrid-v1";
+import * as business from "@sentient-official/security/business";
+import * as group from "@sentient-official/security/group";
+import * as keyring from "@sentient-official/security/recovery/keyring";
+import * as recovery from "@sentient-official/security/recovery";
+import * as passkey from "@sentient-official/security/recovery/passkey";
+import * as preview from "@sentient-official/security/notification-preview";
+import * as call from "@sentient-official/security/call";
+import * as frame from "@sentient-official/security/call/frame-web";
+import { deterministicRandom } from "@sentient-official/security/testing";
 
 import * as S from "./scenarios.mjs";
 

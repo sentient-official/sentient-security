@@ -3,14 +3,14 @@
  * I11 isolated consumer harness (Part IV §12-§13, Part X §35/§37).
  *
  * The integrated run of 2026-12-06 executed the application, website and transparency stages against each consumer's
- * own node_modules, where @sentient012/security is the PUBLISHED 0.12.0. A stage meant to verify candidate 0.13.0 was
+ * own node_modules, where @sentient-official/security is the PUBLISHED 0.12.0. A stage meant to verify candidate 0.13.0 was
  * therefore measuring 0.12.0, and every failure that came out of it was really the one question "does the consumer
  * resolve the package this stage claims to test?".
  *
  * What this does, and undoes:
  *   1. verifies the candidate archive by SHA-256 (and records its size and member count);
  *   2. records the consumer's HEAD, branch and dirty entries, and hashes package.json + the lockfile;
- *   3. installs the candidate into <repo>/node_modules/@sentient012/security exactly as npm lays a package out,
+ *   3. installs the candidate into <repo>/node_modules/@sentient-official/security exactly as npm lays a package out,
  *      keeping the previous tree aside on the same volume;
  *   4. proves the RESOLVED identity from the consumer's own position: version, export count, the subpaths the stage
  *      needs, the resolved path, and a digest of the installed tree;
@@ -205,7 +205,7 @@ try {
         "package-json": sha256(packageJsonPath),
         lockfile: lockPath ? sha256(lockPath) : null,
       },
-      declaredDependency: JSON.parse(fs.readFileSync(packageJsonPath, "utf8")).dependencies?.["@sentient012/security"] ?? null,
+      declaredDependency: JSON.parse(fs.readFileSync(packageJsonPath, "utf8")).dependencies?.["@sentient-official/security"] ?? null,
     });
     return { head: receipt.consumer.head, branch: receipt.consumer.branch, declaredDependency: receipt.consumer.declaredDependency };
   });
@@ -271,16 +271,16 @@ try {
 
   step("resolved-identity-from-consumer", () => {
     const fromRepo = createRequire(path.join(repo, "package.json"));
-    const entry = fromRepo.resolve("@sentient012/security/package.json", { paths: [repo] });
+    const entry = fromRepo.resolve("@sentient-official/security/package.json", { paths: [repo] });
     const dir = path.dirname(entry);
     const pj = JSON.parse(fs.readFileSync(entry, "utf8"));
     const exportsMap = pj.exports ?? {};
     const resolved = {};
     for (const spec of requiredExports) {
       try {
-        resolved[`@sentient012/security/${spec.replace(/^\.\//, "")}`] = fromRepo.resolve(`@sentient012/security/${spec.replace(/^\.\//, "")}`, { paths: [repo] });
+        resolved[`@sentient-official/security/${spec.replace(/^\.\//, "")}`] = fromRepo.resolve(`@sentient-official/security/${spec.replace(/^\.\//, "")}`, { paths: [repo] });
       } catch (error) {
-        resolved[`@sentient012/security/${spec.replace(/^\.\//, "")}`] = `UNRESOLVED: ${error.message}`;
+        resolved[`@sentient-official/security/${spec.replace(/^\.\//, "")}`] = `UNRESOLVED: ${error.message}`;
       }
     }
     const unresolved = Object.entries(resolved).filter(([, value]) => String(value).startsWith("UNRESOLVED"));

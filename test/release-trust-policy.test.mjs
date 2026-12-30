@@ -40,8 +40,8 @@ function synthRoot(rootId, { supersedes, notBefore, notAfter, revokedAt } = {}) 
 function manifestFor(root, version, extra = {}) {
   const { signatures: _s, ...body } = {
     v: "sentient-release-manifest-v1",
-    library: { name: "@sentient012/security", version },
-    tarball: { file: `sentient012-security-${version}.tgz`, sha256: "a".repeat(64) },
+    library: { name: "@sentient-official/security", version },
+    tarball: { file: `sentient-official-security-${version}.tgz`, sha256: "a".repeat(64) },
     ...extra,
   };
   return { ...body, signatures: [{ keyId: root.rootId, signature: signHybrid(MANIFEST_DOMAIN, body, root.keys) }] };

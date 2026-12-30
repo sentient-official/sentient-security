@@ -1,5 +1,5 @@
 /*
- * Asynchronous cryptography provider (@sentient012/security/session/crypto-provider).
+ * Asynchronous cryptography provider (@sentient-official/security/session/crypto-provider).
  *
  * The protocol modules are synchronous and run Noble in JavaScript. On a phone
  * a single ML-DSA-65 signature or ML-KEM-768 key generation blocks the

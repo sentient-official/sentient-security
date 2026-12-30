@@ -1,6 +1,6 @@
 /*
  * Key-transparency witnesses and private directory lookup
- * ("sentient-kt-witness-v1"). Published as @sentient012/security/session/witness.
+ * ("sentient-kt-witness-v1"). Published as @sentient-official/security/session/witness.
  *
  * WITNESSES (split-view and rollback detection). A witness is an independent
  * service with its own hybrid signing key. It remembers, per log, the last tree

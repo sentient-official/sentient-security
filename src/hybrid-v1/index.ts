@@ -159,7 +159,7 @@ export function deriveMessageKey(x25519Shared: Uint8Array, mlKemShared: Uint8Arr
  * 0.5.0 (2026-11-28): sentient-hybrid-v1 is DECRYPT-ONLY. It has no sender
  * authentication, forward secrecy or post-compromise security, and no Sentient
  * client may create it. encryptEnvelope / encryptPayload moved to the test-only
- * module (@sentient012/security/testing) where they generate history fixtures.
+ * module (@sentient-official/security/testing) where they generate history fixtures.
  */
 /**
  * The context a stored message claims (its database row, or a push's routing

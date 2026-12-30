@@ -1,5 +1,5 @@
 /*
- * Isolated secret operations (F-10 / PMA-09, 0.10.0). Published as @sentient012/security/session/secret-ops.
+ * Isolated secret operations (F-10 / PMA-09, 0.10.0). Published as @sentient-official/security/session/secret-ops.
  *
  * Problem: the native key vault (key-vault.ts) keeps long-term private keys behind handles, but the session layer
  * still held every derived secret in the app's JavaScript realm: PQXDH shared secrets, ratchet root/chain keys,

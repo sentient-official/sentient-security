@@ -63,7 +63,7 @@ const git = (() => {
 const version = JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).version;
 const meta = {
   measuredAtUtc: new Date().toISOString(),
-  package: "@sentient012/security",
+  package: "@sentient-official/security",
   version,
   gitCommit: git,
   host: {
@@ -466,7 +466,7 @@ if (!jsonOnly) {
   const rows = [];
   rows.push(`# B3 metadata size / padding / batch measurement`);
   rows.push(``);
-  rows.push(`Host: ${meta.host.cpu} x${meta.host.cpuCount}, ${meta.host.platform} ${meta.host.release}, Node ${meta.host.node}, @sentient012/security ${meta.package}@${meta.version}`);
+  rows.push(`Host: ${meta.host.cpu} x${meta.host.cpuCount}, ${meta.host.platform} ${meta.host.release}, Node ${meta.host.node}, @sentient-official/security ${meta.package}@${meta.version}`);
   rows.push(``);
   rows.push(`## Directory (OHTTP/HPKE) envelopes — ${SAMPLES} timed operations`);
   rows.push(``);

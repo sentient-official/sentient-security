@@ -7,7 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 
-import * as K from "@sentient012/security/recovery/keys";
+import * as K from "@sentient-official/security/recovery/keys";
 
 const K1 = "01234567890123456789", K2 = "98765432109876543210";
 

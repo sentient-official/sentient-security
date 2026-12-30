@@ -1,6 +1,6 @@
 # Franking operations: role separation and authority
 
-Scope: `@sentient012/security/session/franking` (`sentient-franking-v2`), the `franking-report` Edge Function, and the
+Scope: `@sentient-official/security/session/franking` (`sentient-franking-v2`), the `franking-report` Edge Function, and the
 people and keys behind them. Dated 2026-12-02 (SMAX-010).
 
 The honest summary first: **the software now enforces role separation mechanically; the organisation does not yet
